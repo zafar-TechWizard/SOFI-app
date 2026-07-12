@@ -3,6 +3,7 @@ import { View, Text, StyleSheet, TouchableOpacity, ActivityIndicator } from 'rea
 import { useTheme } from '../../theme/useTheme';
 import { ActionConfirmPayload } from '../../types/sdui';
 import { writeResponse } from '../../services/responseService';
+import { triggerHaptic } from '../../utils/haptics';
 
 const ACCENT = '#8B5CF6';
 const YES_COLOR = '#10B981';
@@ -14,11 +15,12 @@ interface Props {
 }
 
 export const ActionConfirmCard: React.FC<Props> = ({ card, onDismiss }) => {
-  const { colors: c } = useTheme();
+  const { colors: c, fonts } = useTheme();
   const [answering, setAnswering] = useState<'yes' | 'no' | null>(null);
 
   const handleAnswer = useCallback(
     async (answer: 'yes' | 'no') => {
+      triggerHaptic('impactLight');
       setAnswering(answer);
       try {
         await writeResponse(card.card_id, answer);
@@ -40,18 +42,18 @@ export const ActionConfirmCard: React.FC<Props> = ({ card, onDismiss }) => {
         {/* Badge */}
         <View style={styles.topRow}>
           <View style={[styles.badge, { backgroundColor: ACCENT + '18' }]}>
-            <Text style={[styles.badgeText, { color: ACCENT }]}>ACT</Text>
+            <Text style={[styles.badgeText, { color: ACCENT, fontFamily: fonts.sans }]}>ACT</Text>
           </View>
           <View style={[styles.badge, { backgroundColor: ACCENT + '10' }]}>
-            <Text style={[styles.badgeText, { color: ACCENT + 'AA' }]}>confirm</Text>
+            <Text style={[styles.badgeText, { color: ACCENT + 'AA', fontFamily: fonts.sans }]}>confirm</Text>
           </View>
         </View>
 
         {/* Title */}
-        <Text style={[styles.title, { color: c.textPrimary }]}>{card.title}</Text>
+        <Text style={[styles.title, { color: c.textPrimary, fontFamily: fonts.display }]}>{card.title}</Text>
 
         {/* Question */}
-        <Text style={[styles.question, { color: c.textSecondary }]}>{card.question}</Text>
+        <Text style={[styles.question, { color: c.textSecondary, fontFamily: fonts.sans }]}>{card.question}</Text>
 
         {/* Yes / No */}
         <View style={styles.btnRow}>
@@ -64,7 +66,7 @@ export const ActionConfirmCard: React.FC<Props> = ({ card, onDismiss }) => {
             {answering === 'yes' ? (
               <ActivityIndicator size="small" color={YES_COLOR} />
             ) : (
-              <Text style={[styles.btnText, { color: YES_COLOR }]}>Yes</Text>
+              <Text style={[styles.btnText, { color: YES_COLOR, fontFamily: fonts.sans }]}>Yes</Text>
             )}
           </TouchableOpacity>
 
@@ -77,12 +79,12 @@ export const ActionConfirmCard: React.FC<Props> = ({ card, onDismiss }) => {
             {answering === 'no' ? (
               <ActivityIndicator size="small" color={NO_COLOR} />
             ) : (
-              <Text style={[styles.btnText, { color: NO_COLOR }]}>No</Text>
+              <Text style={[styles.btnText, { color: NO_COLOR, fontFamily: fonts.sans }]}>No</Text>
             )}
           </TouchableOpacity>
         </View>
 
-        <Text style={[styles.hint, { color: c.textTertiary }]}>
+        <Text style={[styles.hint, { color: c.textTertiary, fontFamily: fonts.sans }]}>
           SOFi is waiting for your answer
         </Text>
       </View>
@@ -117,13 +119,13 @@ const styles = StyleSheet.create({
   },
   badgeText: {
     fontSize: 9,
-    fontWeight: '900',
+    fontWeight: '700',
     letterSpacing: 0.8,
   },
   title: {
-    fontSize: 15.5,
-    fontWeight: '700',
-    letterSpacing: -0.3,
+    fontSize: 16,
+    fontWeight: '400',
+    letterSpacing: -0.2,
     lineHeight: 22,
   },
   question: {
@@ -145,7 +147,7 @@ const styles = StyleSheet.create({
   },
   btnText: {
     fontSize: 14,
-    fontWeight: '800',
+    fontWeight: '600',
     letterSpacing: 0.3,
   },
   hint: {

@@ -3,6 +3,7 @@ import { View, Text, StyleSheet, TouchableOpacity, ActivityIndicator } from 'rea
 import { useTheme } from '../../theme/useTheme';
 import { ActionChoosePayload } from '../../types/sdui';
 import { writeResponse } from '../../services/responseService';
+import { triggerHaptic } from '../../utils/haptics';
 
 const ACCENT = '#06B6D4';
 
@@ -12,11 +13,12 @@ interface Props {
 }
 
 export const ActionChooseCard: React.FC<Props> = ({ card, onDismiss }) => {
-  const { colors: c } = useTheme();
+  const { colors: c, fonts } = useTheme();
   const [selected, setSelected] = useState<string | null>(null);
 
   const handleChoice = useCallback(
     async (option: string) => {
+      triggerHaptic('impactLight');
       setSelected(option);
       try {
         await writeResponse(card.card_id, option);
@@ -38,19 +40,19 @@ export const ActionChooseCard: React.FC<Props> = ({ card, onDismiss }) => {
         {/* Badge */}
         <View style={styles.topRow}>
           <View style={[styles.badge, { backgroundColor: ACCENT + '18' }]}>
-            <Text style={[styles.badgeText, { color: ACCENT }]}>ACT</Text>
+            <Text style={[styles.badgeText, { color: ACCENT, fontFamily: fonts.sans }]}>ACT</Text>
           </View>
           <View style={[styles.badge, { backgroundColor: ACCENT + '10' }]}>
-            <Text style={[styles.badgeText, { color: ACCENT + 'AA' }]}>choose</Text>
+            <Text style={[styles.badgeText, { color: ACCENT + 'AA', fontFamily: fonts.sans }]}>choose</Text>
           </View>
         </View>
 
         {/* Title */}
-        <Text style={[styles.title, { color: c.textPrimary }]}>{card.title}</Text>
+        <Text style={[styles.title, { color: c.textPrimary, fontFamily: fonts.display }]}>{card.title}</Text>
 
         {/* Optional question */}
         {card.question ? (
-          <Text style={[styles.question, { color: c.textSecondary }]}>{card.question}</Text>
+          <Text style={[styles.question, { color: c.textSecondary, fontFamily: fonts.sans }]}>{card.question}</Text>
         ) : null}
 
         {/* Options */}
@@ -79,7 +81,7 @@ export const ActionChooseCard: React.FC<Props> = ({ card, onDismiss }) => {
                   <Text
                     style={[
                       styles.optText,
-                      { color: isSelected ? ACCENT : c.textSecondary },
+                      { color: isSelected ? ACCENT : c.textSecondary, fontFamily: fonts.sans },
                     ]}
                   >
                     {opt}
@@ -90,7 +92,7 @@ export const ActionChooseCard: React.FC<Props> = ({ card, onDismiss }) => {
           })}
         </View>
 
-        <Text style={[styles.hint, { color: c.textTertiary }]}>
+        <Text style={[styles.hint, { color: c.textTertiary, fontFamily: fonts.sans }]}>
           SOFi is waiting · tap to choose
         </Text>
       </View>
@@ -125,13 +127,13 @@ const styles = StyleSheet.create({
   },
   badgeText: {
     fontSize: 9,
-    fontWeight: '900',
+    fontWeight: '700',
     letterSpacing: 0.8,
   },
   title: {
-    fontSize: 15.5,
-    fontWeight: '700',
-    letterSpacing: -0.3,
+    fontSize: 16,
+    fontWeight: '400',
+    letterSpacing: -0.2,
     lineHeight: 22,
   },
   question: {
@@ -152,7 +154,7 @@ const styles = StyleSheet.create({
   },
   optText: {
     fontSize: 14,
-    fontWeight: '600',
+    fontWeight: '500',
     letterSpacing: 0.1,
   },
   hint: {

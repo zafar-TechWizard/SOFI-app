@@ -26,7 +26,7 @@ function formatSize(bytes?: number): string {
 }
 
 export const PDFPill: React.FC<Props> = ({ card, onDismiss }) => {
-  const { colors: c } = useTheme();
+  const { colors: c, fonts } = useTheme();
 
   const scale = useSharedValue(1);
   const pillStyle = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
@@ -70,26 +70,26 @@ export const PDFPill: React.FC<Props> = ({ card, onDismiss }) => {
 
         {/* PDF icon box */}
         <View style={[styles.iconBox, { backgroundColor: PDF_COLOR + '18', borderColor: PDF_COLOR + '30' }]}>
-          <Text style={[styles.iconText, { color: PDF_COLOR }]}>PDF</Text>
+          <Text style={[styles.iconText, { color: PDF_COLOR, fontFamily: fonts.sans }]}>PDF</Text>
         </View>
 
         {/* Info */}
         <View style={styles.info}>
-          <Text style={[styles.title, { color: c.textPrimary }]} numberOfLines={1}>
+          <Text style={[styles.title, { color: c.textPrimary, fontFamily: fonts.display }]} numberOfLines={1}>
             {card.title}
           </Text>
           <View style={styles.metaRow}>
             {sizeLabel ? (
-              <Text style={[styles.meta, { color: c.textTertiary }]}>{sizeLabel}</Text>
+              <Text style={[styles.meta, { color: c.textTertiary, fontFamily: fonts.sans }]}>{sizeLabel}</Text>
             ) : null}
             {sizeLabel ? (
-              <Text style={[styles.metaDot, { color: c.textTertiary }]}>·</Text>
+              <Text style={[styles.metaDot, { color: c.textTertiary, fontFamily: fonts.sans }]}>·</Text>
             ) : null}
-            <Text style={[styles.meta, { color: c.textTertiary }]}>
+            <Text style={[styles.meta, { color: c.textTertiary, fontFamily: fonts.sans }]}>
               {relativeTime(card.created_at)}
             </Text>
             <View style={{ flex: 1 }} />
-            <Text style={[styles.openHint, { color: PDF_COLOR }]}>Drive ↗</Text>
+            <Text style={[styles.openHint, { color: PDF_COLOR, fontFamily: fonts.sans }]}>Drive ↗</Text>
           </View>
         </View>
 
@@ -132,7 +132,7 @@ const styles = StyleSheet.create({
   },
   iconText: {
     fontSize: 9,
-    fontWeight: '900',
+    fontWeight: '700',
     letterSpacing: 1,
   },
   info: {
@@ -141,8 +141,8 @@ const styles = StyleSheet.create({
     paddingVertical: 13,
   },
   title: {
-    fontSize: 15,
-    fontWeight: '700',
+    fontSize: 16,
+    fontWeight: '400',
     letterSpacing: -0.2,
   },
   metaRow: {

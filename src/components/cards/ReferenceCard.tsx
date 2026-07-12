@@ -20,7 +20,7 @@ function extractDomain(url: string): string {
 }
 
 export const ReferenceCard: React.FC<Props> = ({ card, onDismiss }) => {
-  const { colors: c } = useTheme();
+  const { colors: c, fonts } = useTheme();
   const domain = card.domain ?? extractDomain(card.url);
 
   const scale = useSharedValue(1);
@@ -58,7 +58,7 @@ export const ReferenceCard: React.FC<Props> = ({ card, onDismiss }) => {
           {/* Top row */}
           <View style={styles.topRow}>
             <View style={[styles.badge, { backgroundColor: ACCENT + '18' }]}>
-              <Text style={[styles.badgeText, { color: ACCENT }]}>REF</Text>
+              <Text style={[styles.badgeText, { color: ACCENT, fontFamily: fonts.sans }]}>REF</Text>
             </View>
             <View style={{ flex: 1 }} />
             <TouchableOpacity
@@ -72,22 +72,22 @@ export const ReferenceCard: React.FC<Props> = ({ card, onDismiss }) => {
           </View>
 
           {/* Title */}
-          <Text style={[styles.title, { color: c.textPrimary }]} numberOfLines={2}>
+          <Text style={[styles.title, { color: c.textPrimary, fontFamily: fonts.display }]} numberOfLines={2}>
             {card.title}
           </Text>
 
           {/* Description */}
           {card.description ? (
-            <Text style={[styles.desc, { color: c.textSecondary }]} numberOfLines={2}>
+            <Text style={[styles.desc, { color: c.textSecondary, fontFamily: fonts.sans }]} numberOfLines={2}>
               {card.description}
             </Text>
           ) : null}
 
           {/* Footer */}
           <View style={styles.footer}>
-            <Text style={[styles.domain, { color: c.textTertiary }]}>{domain}</Text>
+            <Text style={[styles.domain, { color: c.textTertiary, fontFamily: fonts.sans }]}>{domain}</Text>
             <View style={{ flex: 1 }} />
-            <Text style={[styles.openHint, { color: ACCENT }]}>open ↗</Text>
+            <Text style={[styles.openHint, { color: ACCENT, fontFamily: fonts.sans }]}>open ↗</Text>
           </View>
         </View>
       </TouchableOpacity>
@@ -122,13 +122,13 @@ const styles = StyleSheet.create({
   },
   badgeText: {
     fontSize: 9,
-    fontWeight: '900',
+    fontWeight: '700',
     letterSpacing: 0.8,
   },
   title: {
-    fontSize: 15.5,
-    fontWeight: '700',
-    letterSpacing: -0.3,
+    fontSize: 16,
+    fontWeight: '400',
+    letterSpacing: -0.2,
     lineHeight: 22,
   },
   desc: {

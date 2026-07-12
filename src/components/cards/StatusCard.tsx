@@ -30,7 +30,7 @@ function relativeTime(ms: number): string {
 }
 
 export const StatusCard: React.FC<Props> = ({ card, onDismiss }) => {
-  const { colors: c } = useTheme();
+  const { colors: c, fonts } = useTheme();
   const resultColor = RESULT_COLOR[card.result];
   const resultIcon = RESULT_ICON[card.result];
 
@@ -55,10 +55,10 @@ export const StatusCard: React.FC<Props> = ({ card, onDismiss }) => {
           <View style={styles.topRow}>
             {/* Result icon */}
             <View style={[styles.iconBox, { backgroundColor: resultColor + '18', borderColor: resultColor + '28' }]}>
-              <Text style={[styles.iconText, { color: resultColor }]}>{resultIcon}</Text>
+              <Text style={[styles.iconText, { color: resultColor, fontFamily: fonts.sans }]}>{resultIcon}</Text>
             </View>
             <View style={[styles.badge, { backgroundColor: '#818CF818' }]}>
-              <Text style={[styles.badgeText, { color: '#818CF8' }]}>STA</Text>
+              <Text style={[styles.badgeText, { color: '#818CF8', fontFamily: fonts.sans }]}>STA</Text>
             </View>
             <View style={{ flex: 1 }} />
             <TouchableOpacity
@@ -72,18 +72,18 @@ export const StatusCard: React.FC<Props> = ({ card, onDismiss }) => {
           </View>
 
           {/* Title */}
-          <Text style={[styles.title, { color: c.textPrimary }]}>{card.title}</Text>
+          <Text style={[styles.title, { color: c.textPrimary, fontFamily: fonts.display }]}>{card.title}</Text>
 
           {/* Summary */}
-          <Text style={[styles.summary, { color: resultColor + 'CC' }]} numberOfLines={3}>
+          <Text style={[styles.summary, { color: resultColor + 'CC', fontFamily: fonts.sans }]} numberOfLines={3}>
             {card.summary}
           </Text>
 
           {/* Footer */}
           <View style={styles.footer}>
-            <Text style={[styles.result, { color: resultColor }]}>{card.result}</Text>
-            <Text style={[styles.metaDot, { color: c.textTertiary }]}>·</Text>
-            <Text style={[styles.time, { color: c.textTertiary }]}>
+            <Text style={[styles.result, { color: resultColor, fontFamily: fonts.sans }]}>{card.result}</Text>
+            <Text style={[styles.metaDot, { color: c.textTertiary, fontFamily: fonts.sans }]}>·</Text>
+            <Text style={[styles.time, { color: c.textTertiary, fontFamily: fonts.sans }]}>
               {relativeTime(card.created_at)}
             </Text>
           </View>
@@ -133,13 +133,13 @@ const styles = StyleSheet.create({
   },
   badgeText: {
     fontSize: 9,
-    fontWeight: '900',
+    fontWeight: '700',
     letterSpacing: 0.8,
   },
   title: {
-    fontSize: 15.5,
-    fontWeight: '700',
-    letterSpacing: -0.3,
+    fontSize: 16,
+    fontWeight: '400',
+    letterSpacing: -0.2,
     lineHeight: 22,
   },
   summary: {

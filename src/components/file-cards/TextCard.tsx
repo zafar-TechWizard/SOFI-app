@@ -20,7 +20,7 @@ function relativeTime(ms: number): string {
 }
 
 export const TextCard: React.FC<Props> = ({ card, onDismiss }) => {
-  const { colors: c } = useTheme();
+  const { colors: c, fonts } = useTheme();
   const navigation = useNavigation<MainNavigationProp>();
 
   const scale = useSharedValue(1);
@@ -55,9 +55,9 @@ export const TextCard: React.FC<Props> = ({ card, onDismiss }) => {
           {/* Top row */}
           <View style={styles.topRow}>
             <View style={[styles.badge, { backgroundColor: c.accent + '1A' }]}>
-              <Text style={[styles.badgeText, { color: c.accent }]}>TXT</Text>
+              <Text style={[styles.badgeText, { color: c.accent, fontFamily: fonts.sans }]}>TXT</Text>
             </View>
-            <Text style={[styles.title, { color: c.textPrimary }]} numberOfLines={1}>
+            <Text style={[styles.title, { color: c.textPrimary, fontFamily: fonts.display }]} numberOfLines={1}>
               {card.title}
             </Text>
             <TouchableOpacity
@@ -74,7 +74,7 @@ export const TextCard: React.FC<Props> = ({ card, onDismiss }) => {
           {preview ? (
             <View style={[styles.previewBox, { backgroundColor: c.surface, borderColor: c.borderSubtle }]}>
               <Text
-                style={[styles.previewText, { color: c.textSecondary }]}
+                style={[styles.previewText, { color: c.textSecondary, fontFamily: fonts.monospace }]}
                 numberOfLines={2}
               >
                 {preview}{hasMore ? '…' : ''}
@@ -85,14 +85,14 @@ export const TextCard: React.FC<Props> = ({ card, onDismiss }) => {
           {/* Footer */}
           <View style={styles.footer}>
             {lineLabel ? (
-              <Text style={[styles.meta, { color: c.textTertiary }]}>{lineLabel}</Text>
+              <Text style={[styles.meta, { color: c.textTertiary, fontFamily: fonts.sans }]}>{lineLabel}</Text>
             ) : null}
-            {lineLabel ? <Text style={[styles.metaDot, { color: c.textTertiary }]}>·</Text> : null}
-            <Text style={[styles.meta, { color: c.textTertiary }]}>
+            {lineLabel ? <Text style={[styles.metaDot, { color: c.textTertiary, fontFamily: fonts.sans }]}>·</Text> : null}
+            <Text style={[styles.meta, { color: c.textTertiary, fontFamily: fonts.sans }]}>
               {relativeTime(card.created_at)}
             </Text>
             <View style={styles.footerSpacer} />
-            <Text style={[styles.tapHint, { color: c.accent }]}>open →</Text>
+            <Text style={[styles.tapHint, { color: c.accent, fontFamily: fonts.sans }]}>open →</Text>
           </View>
         </View>
       </TouchableOpacity>
@@ -129,13 +129,13 @@ const styles = StyleSheet.create({
   },
   badgeText: {
     fontSize: 9,
-    fontWeight: '800',
+    fontWeight: '700',
     letterSpacing: 0.8,
   },
   title: {
     flex: 1,
-    fontSize: 15,
-    fontWeight: '700',
+    fontSize: 16,
+    fontWeight: '400',
     letterSpacing: -0.2,
   },
   dismissIcon: {
@@ -158,7 +158,6 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
   },
   previewText: {
-    fontFamily: 'monospace',
     fontSize: 12,
     lineHeight: 18,
     letterSpacing: 0,

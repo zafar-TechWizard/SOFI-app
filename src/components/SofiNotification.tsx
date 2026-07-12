@@ -26,7 +26,7 @@ const TYPE_ICONS = {
 export const SofiNotification: React.FC = React.memo(() => {
   const dispatch = useAppDispatch();
   const { isVisible, title, message, type } = useAppSelector(selectNotification);
-  const { colors: c, isDark } = useTheme();
+  const { colors: c, isDark, fonts } = useTheme();
 
   const translateY = useSharedValue(-120);
   const opacity    = useSharedValue(0);
@@ -93,11 +93,11 @@ export const SofiNotification: React.FC = React.memo(() => {
 
         {/* Text */}
         <View style={styles.textBlock}>
-          <Text style={[styles.toastTitle, { color: c.textPrimary }]} numberOfLines={1}>
+          <Text style={[styles.toastTitle, { color: c.textPrimary, fontFamily: fonts.display }]} numberOfLines={1}>
             {title}
           </Text>
           {message ? (
-            <Text style={[styles.toastMessage, { color: c.textSecondary }]} numberOfLines={2}>
+            <Text style={[styles.toastMessage, { color: c.textSecondary, fontFamily: fonts.sans }]} numberOfLines={2}>
               {message}
             </Text>
           ) : null}
@@ -164,8 +164,8 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
   },
   toastTitle: {
-    fontSize: 14,
-    fontWeight: '700',
+    fontSize: 15,
+    fontWeight: '400',
     letterSpacing: -0.1,
   },
   toastMessage: {

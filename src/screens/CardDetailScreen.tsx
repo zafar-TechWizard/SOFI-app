@@ -10,6 +10,7 @@ import {
   StatusBar,
   SafeAreaView,
   Platform,
+  useWindowDimensions,
 } from 'react-native';
 import { useMarkdown } from 'react-native-marked';
 import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
@@ -45,7 +46,8 @@ export const CardDetailScreen: React.FC = () => {
   const navigation = useNavigation();
   const route = useRoute<CardDetailRouteProp>();
   const { card } = route.params;
-  const { colors: c, isDark } = useTheme();
+  const { colors: c, isDark, fonts } = useTheme();
+  const { width } = useWindowDimensions();
 
   const colorScheme = isDark ? 'dark' : 'light';
   const mdElements = useMarkdown(
@@ -109,9 +111,9 @@ export const CardDetailScreen: React.FC = () => {
 
         <View style={styles.headerMid}>
           <View style={[styles.subtypeBadge, { backgroundColor: subtypeColor + '18' }]}>
-            <Text style={[styles.subtypeText, { color: subtypeColor }]}>{subtypeLabel}</Text>
+            <Text style={[styles.subtypeText, { color: subtypeColor, fontFamily: fonts.sans }]}>{subtypeLabel}</Text>
           </View>
-          <Text style={[styles.headerTitle, { color: c.textPrimary }]} numberOfLines={1}>
+          <Text style={[styles.headerTitle, { color: c.textPrimary, fontFamily: fonts.display }]} numberOfLines={1}>
             {card.title}
           </Text>
         </View>
@@ -122,13 +124,13 @@ export const CardDetailScreen: React.FC = () => {
         entering={FadeIn.delay(60).duration(200)}
         style={[styles.metaBar, { backgroundColor: c.surface, borderBottomColor: c.border }]}
       >
-        <Text style={[styles.metaItem, { color: c.textTertiary }]}>
+        <Text style={[styles.metaItem, { color: c.textTertiary, fontFamily: fonts.sans }]}>
           {formatDate(card.created_at)}
         </Text>
         {card.file_size_bytes ? (
           <>
             <View style={[styles.metaSep, { backgroundColor: c.border }]} />
-            <Text style={[styles.metaItem, { color: c.textTertiary }]}>
+            <Text style={[styles.metaItem, { color: c.textTertiary, fontFamily: fonts.sans }]}>
               {formatSize(card.file_size_bytes)}
             </Text>
           </>
@@ -136,7 +138,7 @@ export const CardDetailScreen: React.FC = () => {
         {estRead ? (
           <>
             <View style={[styles.metaSep, { backgroundColor: c.border }]} />
-            <Text style={[styles.metaItem, { color: c.primary }]}>{estRead} read</Text>
+            <Text style={[styles.metaItem, { color: c.primary, fontFamily: fonts.sans }]}>{estRead} read</Text>
           </>
         ) : null}
       </Animated.View>
@@ -144,7 +146,7 @@ export const CardDetailScreen: React.FC = () => {
       {/* ── Content ────────────────────────────────────────────────────── */}
       <ScrollView
         style={styles.scroll}
-        contentContainerStyle={styles.scrollContent}
+        contentContainerStyle={[styles.scrollContent, { width: '100%', maxWidth: 800, alignSelf: 'center' }]}
         showsVerticalScrollIndicator={false}
       >
         <Animated.View entering={FadeInDown.delay(100).duration(350)}>
@@ -152,21 +154,21 @@ export const CardDetailScreen: React.FC = () => {
             <React.Fragment>{mdElements}</React.Fragment>
           ) : card.subtype === 'text' && card.content ? (
             <View style={[styles.textContainer, { backgroundColor: c.surface, borderColor: c.border }]}>
-              <Text style={[styles.plainText, { color: c.textPrimary }]}>
+              <Text style={[styles.plainText, { color: c.textPrimary, fontFamily: fonts.monospace }]}>
                 {card.content}
               </Text>
             </View>
           ) : card.subtype === 'pdf' ? (
             <View style={styles.pdfState}>
               <View style={[styles.pdfIconBox, { backgroundColor: PDF_COLOR + '12', borderColor: PDF_COLOR + '25' }]}>
-                <Text style={[styles.pdfIconText, { color: PDF_COLOR }]}>PDF</Text>
+                <Text style={[styles.pdfIconText, { color: PDF_COLOR, fontFamily: fonts.sans }]}>PDF</Text>
               </View>
-              <Text style={[styles.pdfMessage, { color: c.textSecondary }]}>
+              <Text style={[styles.pdfMessage, { color: c.textSecondary, fontFamily: fonts.sans }]}>
                 Opening in Google Drive…
               </Text>
             </View>
           ) : (
-            <Text style={[styles.emptyMsg, { color: c.textTertiary }]}>
+            <Text style={[styles.emptyMsg, { color: c.textTertiary, fontFamily: fonts.sans }]}>
               No content available.
             </Text>
           )}
@@ -218,13 +220,13 @@ const styles = StyleSheet.create({
   },
   subtypeText: {
     fontSize: 9,
-    fontWeight: '800',
+    fontWeight: '700',
     letterSpacing: 1,
   },
   headerTitle: {
     flex: 1,
-    fontSize: 16,
-    fontWeight: '700',
+    fontSize: 18,
+    fontWeight: '400',
     letterSpacing: -0.3,
   },
 

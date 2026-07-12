@@ -5,7 +5,7 @@ import { NavigationContainer } from '@react-navigation/native';
 import { store, persistor } from './src/store/store';
 import { AppNavigator } from './src/navigation/AppNavigator';
 import { SofiNotification } from './src/components/SofiNotification';
-import { navigationRef } from './src/navigation/navigationRef';
+import { navigationRef, navigateToCard } from './src/navigation/navigationRef';
 import { setupNotifications } from './src/services/notifications';
 import notifee, { EventType, AndroidImportance } from '@notifee/react-native';
 import { Linking, Platform } from 'react-native';
@@ -27,6 +27,13 @@ const AppContent: React.FC = React.memo(() => {
         const body = 'Running a bit late for the meeting, be there in 5.';
         const sep = Platform.OS === 'ios' ? '&' : '?';
         await Linking.openURL(`sms:${phoneNumber}${sep}body=${encodeURIComponent(body)}`).catch(() => {});
+      }
+
+      if (type === EventType.PRESS && notification?.data?.card_json) {
+        try {
+          const card = JSON.parse(notification.data.card_json as string);
+          setTimeout(() => navigateToCard(card), 200);
+        } catch {}
       }
 
       if (notification?.id) {

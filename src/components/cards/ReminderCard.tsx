@@ -4,6 +4,7 @@ import Animated, { useSharedValue, useAnimatedStyle, withSpring } from 'react-na
 import notifee, { TriggerType, AndroidImportance } from '@notifee/react-native';
 import { useTheme } from '../../theme/useTheme';
 import { ReminderCardPayload } from '../../types/sdui';
+import { triggerHaptic } from '../../utils/haptics';
 
 const ACCENT = '#F59E0B';
 const OVERDUE = '#EF4444';
@@ -26,7 +27,7 @@ function formatCountdown(ms: number): string {
 const notifId = (cardId: string) => `reminder-${cardId}`;
 
 export const ReminderCard: React.FC<Props> = ({ card, onAcknowledge }) => {
-  const { colors: c } = useTheme();
+  const { colors: c, fonts } = useTheme();
   const [remaining, setRemaining] = useState(card.due_at - Date.now());
   const isOverdue = remaining <= 0;
   const accentColor = isOverdue ? OVERDUE : ACCENT;
@@ -49,6 +50,9 @@ export const ReminderCard: React.FC<Props> = ({ card, onAcknowledge }) => {
           id: notifId(card.id),
           title: `Reminder: ${card.title}`,
           body: card.body ?? 'Your reminder is due.',
+          data: {
+            card_json: JSON.stringify(card),
+          },
           android: {
             channelId: 'sofi_default',
             importance: AndroidImportance.HIGH,
@@ -69,6 +73,7 @@ export const ReminderCard: React.FC<Props> = ({ card, onAcknowledge }) => {
 
   // Cancel the scheduled alarm when user acknowledges
   const handleAcknowledge = useCallback(async () => {
+    triggerHaptic('impactLight');
     await notifee.cancelTriggerNotification(notifId(card.id)).catch(() => {});
     onAcknowledge();
   }, [card.id, onAcknowledge]);
@@ -90,19 +95,19 @@ export const ReminderCard: React.FC<Props> = ({ card, onAcknowledge }) => {
       <View style={styles.body}>
         <View style={styles.topRow}>
           <View style={[styles.badge, { backgroundColor: accentColor + '18' }]}>
-            <Text style={[styles.badgeText, { color: accentColor }]}>REMINDER</Text>
+            <Text style={[styles.badgeText, { color: accentColor, fontFamily: fonts.sans }]}>REMINDER</Text>
           </View>
           <View style={[styles.timerPill, { backgroundColor: accentColor + '12', borderColor: accentColor + '30' }]}>
-            <Text style={[styles.timerText, { color: accentColor }]}>
+            <Text style={[styles.timerText, { color: accentColor, fontFamily: fonts.sans }]}>
               {formatCountdown(remaining)}
             </Text>
           </View>
         </View>
 
-        <Text style={[styles.title, { color: c.textPrimary }]}>{card.title}</Text>
+        <Text style={[styles.title, { color: c.textPrimary, fontFamily: fonts.display }]}>{card.title}</Text>
 
         {card.body ? (
-          <Text style={[styles.body_text, { color: c.textSecondary }]} numberOfLines={3}>
+          <Text style={[styles.body_text, { color: c.textSecondary, fontFamily: fonts.sans }]} numberOfLines={3}>
             {card.body}
           </Text>
         ) : null}
@@ -121,13 +126,13 @@ export const ReminderCard: React.FC<Props> = ({ card, onAcknowledge }) => {
               },
             ]}
           >
-            <Text style={[styles.ackText, { color: accentColor }]}>
+            <Text style={[styles.ackText, { color: accentColor, fontFamily: fonts.sans }]}>
               {isOverdue ? 'Mark done' : 'Acknowledge'}
             </Text>
           </TouchableOpacity>
         </Animated.View>
 
-        <Text style={[styles.pinned, { color: c.textTertiary }]}>pinned · alarm scheduled</Text>
+        <Text style={[styles.pinned, { color: c.textTertiary, fontFamily: fonts.sans }]}>pinned · alarm scheduled</Text>
       </View>
     </View>
   );
@@ -160,7 +165,7 @@ const styles = StyleSheet.create({
   },
   badgeText: {
     fontSize: 9,
-    fontWeight: '900',
+    fontWeight: '700',
     letterSpacing: 0.8,
   },
   timerPill: {
@@ -171,13 +176,13 @@ const styles = StyleSheet.create({
   },
   timerText: {
     fontSize: 11,
-    fontWeight: '700',
+    fontWeight: '600',
     fontVariant: ['tabular-nums'],
   },
   title: {
-    fontSize: 15.5,
-    fontWeight: '700',
-    letterSpacing: -0.3,
+    fontSize: 16,
+    fontWeight: '400',
+    letterSpacing: -0.2,
     lineHeight: 22,
   },
   body_text: {
@@ -193,7 +198,7 @@ const styles = StyleSheet.create({
   },
   ackText: {
     fontSize: 13,
-    fontWeight: '700',
+    fontWeight: '600',
     letterSpacing: 0.1,
   },
   pinned: {

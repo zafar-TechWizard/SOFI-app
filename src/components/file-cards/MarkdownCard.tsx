@@ -38,7 +38,7 @@ function stripMarkdown(text: string): string {
 }
 
 export const MarkdownCard: React.FC<Props> = ({ card, onDismiss }) => {
-  const { colors: c, isDark } = useTheme();
+  const { colors: c, isDark, fonts } = useTheme();
   const navigation = useNavigation<MainNavigationProp>();
 
   const scale = useSharedValue(1);
@@ -71,9 +71,9 @@ export const MarkdownCard: React.FC<Props> = ({ card, onDismiss }) => {
           {/* Top row */}
           <View style={styles.topRow}>
             <View style={[styles.badge, { backgroundColor: c.primary + '1A' }]}>
-              <Text style={[styles.badgeText, { color: c.primary }]}>MD</Text>
+              <Text style={[styles.badgeText, { color: c.primary, fontFamily: fonts.sans }]}>MD</Text>
             </View>
-            <Text style={[styles.title, { color: c.textPrimary }]} numberOfLines={1}>
+            <Text style={[styles.title, { color: c.textPrimary, fontFamily: fonts.display }]} numberOfLines={1}>
               {card.title}
             </Text>
             <TouchableOpacity
@@ -89,7 +89,7 @@ export const MarkdownCard: React.FC<Props> = ({ card, onDismiss }) => {
 
           {/* Preview */}
           {preview ? (
-            <Text style={[styles.preview, { color: c.textSecondary }]} numberOfLines={2}>
+            <Text style={[styles.preview, { color: c.textSecondary, fontFamily: fonts.sans }]} numberOfLines={2}>
               {preview}{hasMore ? '…' : ''}
             </Text>
           ) : null}
@@ -97,14 +97,14 @@ export const MarkdownCard: React.FC<Props> = ({ card, onDismiss }) => {
           {/* Footer */}
           <View style={styles.footer}>
             {estRead ? (
-              <Text style={[styles.meta, { color: c.textTertiary }]}>{estRead}</Text>
+              <Text style={[styles.meta, { color: c.textTertiary, fontFamily: fonts.sans }]}>{estRead}</Text>
             ) : null}
-            <Text style={[styles.metaDot, { color: c.textTertiary }]}>·</Text>
-            <Text style={[styles.meta, { color: c.textTertiary }]}>
+            <Text style={[styles.metaDot, { color: c.textTertiary, fontFamily: fonts.sans }]}>·</Text>
+            <Text style={[styles.meta, { color: c.textTertiary, fontFamily: fonts.sans }]}>
               {relativeTime(card.created_at)}
             </Text>
             <View style={styles.footerSpacer} />
-            <Text style={[styles.tapHint, { color: c.primary }]}>open →</Text>
+            <Text style={[styles.tapHint, { color: c.primary, fontFamily: fonts.sans }]}>open →</Text>
           </View>
         </View>
       </TouchableOpacity>
@@ -141,14 +141,14 @@ const styles = StyleSheet.create({
   },
   badgeText: {
     fontSize: 9,
-    fontWeight: '800',
+    fontWeight: '700',
     letterSpacing: 0.8,
   },
   title: {
     flex: 1,
-    fontSize: 15.5,
-    fontWeight: '700',
-    letterSpacing: -0.3,
+    fontSize: 16,
+    fontWeight: '400',
+    letterSpacing: -0.2,
   },
   dismissTap: {
     padding: 2,

@@ -24,6 +24,7 @@ import { useTheme } from '../../theme/useTheme';
 import { useOutbox } from '../../hooks/useOutbox';
 import { FileCardRenderer } from '../../components/file-cards/FileCardRenderer';
 import { SettingsScreen } from '../settings/SettingsScreen';
+import { triggerHaptic } from '../../utils/haptics';
 
 // ── Relative time ──────────────────────────────────────────────────────────────
 
@@ -71,7 +72,7 @@ PulseDot.displayName = 'PulseDot';
 
 // ── Empty state ────────────────────────────────────────────────────────────────
 
-const EmptyState: React.FC<{ colors: any }> = React.memo(({ colors: c }) => {
+const EmptyState: React.FC<{ colors: any; fonts: any }> = React.memo(({ colors: c, fonts }) => {
   const breathe = useSharedValue(1);
 
   useEffect(() => {
@@ -94,13 +95,13 @@ const EmptyState: React.FC<{ colors: any }> = React.memo(({ colors: c }) => {
         <View style={[styles.ring2, { borderColor: c.primary + '18' }]} />
         <View style={[styles.ring1, { borderColor: c.primary + '28' }]} />
         <View style={[styles.ringCenter, { borderColor: c.primary + '45', backgroundColor: c.primary + '08' }]}>
-          <Text style={[styles.emptyWordmark, { color: c.primary }]}>sofi</Text>
+          <Text style={[styles.emptyWordmark, { color: c.primary, fontFamily: fonts.display }]}>sofi</Text>
         </View>
       </Animated.View>
 
       <View style={styles.emptyTextBlock}>
-        <Text style={[styles.emptyTitle, { color: c.textPrimary }]}>Nothing new.</Text>
-        <Text style={[styles.emptyBody, { color: c.textSecondary }]}>
+        <Text style={[styles.emptyTitle, { color: c.textPrimary, fontFamily: fonts.display }]}>Nothing new.</Text>
+        <Text style={[styles.emptyBody, { color: c.textSecondary, fontFamily: fonts.sans }]}>
           SOFi will reach you here{'\n'}when it matters.
         </Text>
       </View>
@@ -113,13 +114,13 @@ EmptyState.displayName = 'EmptyState';
 // ── Main screen ────────────────────────────────────────────────────────────────
 
 export const MainScreen: React.FC = React.memo(() => {
-  const { colors: c, isDark, resolvedKey } = useTheme();
+  const { colors: c, isDark, fonts, spacing } = useTheme();
   const { width } = useWindowDimensions();
   const [showSettings, setShowSettings] = useState(false);
 
   const { cards, dismiss, isLoaded } = useOutbox();
 
-  // Sort newest first, group by relative-time day
+  // Sort newest first
   const sortedCards = [...cards].sort((a, b) => b.created_at - a.created_at);
 
   const settingsBtnScale = useSharedValue(1);
@@ -128,6 +129,7 @@ export const MainScreen: React.FC = React.memo(() => {
   }));
 
   const onSettingsPressIn = useCallback(() => {
+    triggerHaptic('impactLight');
     settingsBtnScale.value = withSpring(0.88, { damping: 12, stiffness: 300 });
   }, [settingsBtnScale]);
 
@@ -143,6 +145,15 @@ export const MainScreen: React.FC = React.memo(() => {
     );
   }
 
+  // Calculate masonry grid columns based on screen width
+  const numColumns = width >= 1024 ? 3 : width >= 768 ? 2 : 1;
+  const contentMaxWidth = width >= 1024 ? 1200 : '100%';
+
+  const columns = Array.from({ length: numColumns }, () => [] as typeof sortedCards);
+  sortedCards.forEach((card, i) => {
+    columns[i % numColumns].push(card);
+  });
+
   return (
     <SafeAreaView style={[styles.safe, { backgroundColor: c.background }]}>
       <StatusBar
@@ -152,16 +163,18 @@ export const MainScreen: React.FC = React.memo(() => {
 
       {/* ── Header ─────────────────────────────────────────────────────── */}
       <View style={[styles.header, { borderBottomColor: c.border }]}>
-        {/* Wordmark */}
+        {/* Wordmark with premium aesthetic */}
         <View style={styles.headerLeft}>
-          <Text style={[styles.wordmark, { color: c.primary }]}>sofi</Text>
-          <View style={[styles.wordmarkUnderline, { backgroundColor: c.primary + '40' }]} />
+          <View style={styles.wordmarkContainer}>
+            <Text style={[styles.wordmarkIcon, { color: c.textPrimary }]}>✦</Text>
+            <Text style={[styles.wordmark, { color: c.textPrimary, fontFamily: fonts.display }]}>sofi</Text>
+          </View>
         </View>
 
         {/* Connection indicator */}
         <View style={styles.statusPill}>
           <PulseDot color={isLoaded ? c.success : c.textTertiary} />
-          <Text style={[styles.statusLabel, { color: isLoaded ? c.success : c.textTertiary }]}>
+          <Text style={[styles.statusLabel, { color: isLoaded ? c.success : c.textTertiary, fontFamily: fonts.sans }]}>
             {isLoaded ? 'connected' : 'connecting'}
           </Text>
         </View>
@@ -184,55 +197,63 @@ export const MainScreen: React.FC = React.memo(() => {
       {/* ── Content ────────────────────────────────────────────────────── */}
       <ScrollView
         style={styles.scroll}
-        contentContainerStyle={styles.scrollContent}
+        contentContainerStyle={[styles.scrollContent, { paddingHorizontal: width >= 768 ? 32 : 18 }]}
         showsVerticalScrollIndicator={false}
       >
-        {!isLoaded ? (
-          // Skeleton loader while Firebase connects
-          <View style={styles.loadingOuter}>
-            {[0, 1, 2].map(i => (
-              <Animated.View
-                key={i}
-                entering={FadeIn.delay(i * 120).duration(400)}
-                style={[styles.skeleton, { backgroundColor: c.surface, borderColor: c.border }]}
-              />
-            ))}
-          </View>
-        ) : sortedCards.length === 0 ? (
-          <EmptyState colors={c} />
-        ) : (
-          <Animated.View entering={FadeInUp.duration(400)}>
-            {/* Section label */}
-            <View style={styles.sectionHeader}>
-              <Text style={[styles.sectionLabel, { color: c.textTertiary }]}>
-                DELIVERED TO YOU
-              </Text>
-              <View style={[styles.sectionLine, { backgroundColor: c.border }]} />
-              <Text style={[styles.sectionCount, { color: c.textTertiary }]}>
-                {sortedCards.length}
-              </Text>
+        <View style={{ width: '100%', maxWidth: contentMaxWidth, alignSelf: 'center' }}>
+          {!isLoaded ? (
+            // Skeleton loader while Firebase connects
+            <View style={styles.loadingOuter}>
+              {[0, 1, 2].map(i => (
+                <Animated.View
+                  key={i}
+                  entering={FadeIn.delay(i * 120).duration(400)}
+                  style={[styles.skeleton, { backgroundColor: c.surface, borderColor: c.border }]}
+                />
+              ))}
             </View>
+          ) : sortedCards.length === 0 ? (
+            <EmptyState colors={c} fonts={fonts} />
+          ) : (
+            <Animated.View entering={FadeInUp.duration(400)}>
+              {/* Section label */}
+              <View style={styles.sectionHeader}>
+                <Text style={[styles.sectionLabel, { color: c.textTertiary, fontFamily: fonts.sans }]}>
+                  DELIVERED TO YOU
+                </Text>
+                <View style={[styles.sectionLine, { backgroundColor: c.border }]} />
+                <Text style={[styles.sectionCount, { color: c.textTertiary, fontFamily: fonts.sans }]}>
+                  {sortedCards.length}
+                </Text>
+              </View>
 
-            {/* Cards */}
-            {sortedCards.map((card, i) => (
-              <Animated.View
-                key={card.id}
-                entering={FadeInDown.delay(i * 60).duration(350).springify()}
-              >
-                <FileCardRenderer card={card} onDismiss={dismiss} />
-              </Animated.View>
-            ))}
+              {/* Cards Grid (Masonry approach) */}
+              <View style={styles.gridContainer}>
+                {columns.map((col, colIdx) => (
+                  <View key={colIdx} style={styles.gridColumn}>
+                    {col.map((card, idx) => (
+                      <Animated.View
+                        key={card.id}
+                        entering={FadeInDown.delay((colIdx * col.length + idx) * 60).duration(350).springify()}
+                      >
+                        <FileCardRenderer card={card} onDismiss={dismiss} />
+                      </Animated.View>
+                    ))}
+                  </View>
+                ))}
+              </View>
 
-            {/* Footer breathing room */}
-            <View style={{ height: 48 }} />
-          </Animated.View>
-        )}
+              {/* Footer breathing room */}
+              <View style={{ height: spacing.section }} />
+            </Animated.View>
+          )}
+        </View>
       </ScrollView>
 
       {/* ── Bottom rule ────────────────────────────────────────────────── */}
-      <View style={[styles.footer, { borderTopColor: c.borderSubtle }]}>
+      <View style={[styles.footer, { borderTopColor: c.borderSubtle, backgroundColor: c.background }]}>
         <View style={[styles.footerDot, { backgroundColor: c.primary + '60' }]} />
-        <Text style={[styles.footerLabel, { color: c.textTertiary }]}>
+        <Text style={[styles.footerLabel, { color: c.textTertiary, fontFamily: fonts.sans }]}>
           personal intelligence layer
         </Text>
         <View style={[styles.footerDot, { backgroundColor: c.primary + '60' }]} />
@@ -270,16 +291,18 @@ const styles = StyleSheet.create({
   headerLeft: {
     alignItems: 'flex-start',
   },
-  wordmark: {
-    fontSize: 22,
-    fontWeight: '800',
-    letterSpacing: -0.8,
+  wordmarkContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
   },
-  wordmarkUnderline: {
-    height: 2,
-    width: '80%',
-    borderRadius: 2,
-    marginTop: 1,
+  wordmarkIcon: {
+    fontSize: 16,
+  },
+  wordmark: {
+    fontSize: 26,
+    fontWeight: '400',
+    letterSpacing: -1,
   },
   statusPill: {
     flexDirection: 'row',
@@ -306,8 +329,8 @@ const styles = StyleSheet.create({
     position: 'absolute',
   },
   statusLabel: {
-    fontSize: 11,
-    fontWeight: '600',
+    fontSize: 12,
+    fontWeight: '500',
     letterSpacing: 0.4,
   },
   settingsBtn: {
@@ -323,7 +346,6 @@ const styles = StyleSheet.create({
   },
   scrollContent: {
     flexGrow: 1,
-    paddingHorizontal: 18,
     paddingTop: 12,
   },
 
@@ -333,8 +355,8 @@ const styles = StyleSheet.create({
     gap: 16,
   },
   skeleton: {
-    height: 90,
-    borderRadius: 16,
+    height: 100,
+    borderRadius: 12,
     borderWidth: 1,
     opacity: 0.6,
   },
@@ -384,9 +406,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   emptyWordmark: {
-    fontSize: 18,
-    fontWeight: '800',
-    letterSpacing: 2,
+    fontSize: 24,
+    fontWeight: '400',
+    letterSpacing: -1,
   },
   emptyTextBlock: {
     alignItems: 'center',
@@ -394,13 +416,13 @@ const styles = StyleSheet.create({
     marginTop: 20,
   },
   emptyTitle: {
-    fontSize: 22,
-    fontWeight: '700',
-    letterSpacing: -0.4,
+    fontSize: 28,
+    fontWeight: '400',
+    letterSpacing: -0.5,
   },
   emptyBody: {
-    fontSize: 14,
-    lineHeight: 22,
+    fontSize: 16,
+    lineHeight: 24,
     textAlign: 'center',
     letterSpacing: 0.1,
   },
@@ -411,22 +433,31 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 10,
     marginTop: 20,
-    marginBottom: 14,
+    marginBottom: 20,
     paddingHorizontal: 2,
   },
   sectionLabel: {
-    fontSize: 10,
-    fontWeight: '700',
-    letterSpacing: 1.4,
+    fontSize: 11,
+    fontWeight: '500',
+    letterSpacing: 1.5,
   },
   sectionLine: {
     flex: 1,
     height: 1,
   },
   sectionCount: {
-    fontSize: 10,
-    fontWeight: '700',
+    fontSize: 11,
+    fontWeight: '600',
     letterSpacing: 0.5,
+  },
+  gridContainer: {
+    flexDirection: 'row',
+    width: '100%',
+    gap: 16,
+  },
+  gridColumn: {
+    flex: 1,
+    gap: 12,
   },
 
   // ── Footer ─────────────────────────────────────────────────────────────────
@@ -434,8 +465,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 8,
-    paddingVertical: 14,
+    gap: 12,
+    paddingVertical: 20,
     borderTopWidth: 1,
   },
   footerDot: {
@@ -444,7 +475,7 @@ const styles = StyleSheet.create({
     borderRadius: 2,
   },
   footerLabel: {
-    fontSize: 10,
+    fontSize: 11,
     fontWeight: '500',
     letterSpacing: 1.2,
     textTransform: 'uppercase',

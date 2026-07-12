@@ -22,7 +22,7 @@ interface Props {
 }
 
 export const AlertCard: React.FC<Props> = ({ card, onDismiss }) => {
-  const { colors: c } = useTheme();
+  const { colors: c, fonts } = useTheme();
   const accentColor = SEVERITY_COLOR[card.severity];
 
   const scale = useSharedValue(1);
@@ -66,7 +66,7 @@ export const AlertCard: React.FC<Props> = ({ card, onDismiss }) => {
           {/* Top row */}
           <View style={styles.topRow}>
             <View style={[styles.badge, { backgroundColor: accentColor + '18' }]}>
-              <Text style={[styles.badgeText, { color: accentColor }]}>
+              <Text style={[styles.badgeText, { color: accentColor, fontFamily: fonts.sans }]}>
                 {card.severity.toUpperCase()}
               </Text>
             </View>
@@ -85,17 +85,17 @@ export const AlertCard: React.FC<Props> = ({ card, onDismiss }) => {
           </View>
 
           {/* Title */}
-          <Text style={[styles.title, { color: c.textPrimary }]}>{card.title}</Text>
+          <Text style={[styles.title, { color: c.textPrimary, fontFamily: fonts.display }]}>{card.title}</Text>
 
           {/* Body */}
           {card.body ? (
-            <Text style={[styles.body_text, { color: c.textSecondary }]}>
+            <Text style={[styles.body_text, { color: c.textSecondary, fontFamily: fonts.sans }]}>
               {card.body}
             </Text>
           ) : null}
 
           {/* Footer */}
-          <Text style={[styles.footer, { color: c.textTertiary }]}>
+          <Text style={[styles.footer, { color: c.textTertiary, fontFamily: fonts.sans }]}>
             tap × to dismiss
           </Text>
         </View>
@@ -131,13 +131,13 @@ const styles = StyleSheet.create({
   },
   badgeText: {
     fontSize: 9,
-    fontWeight: '900',
+    fontWeight: '700',
     letterSpacing: 0.8,
   },
   title: {
-    fontSize: 15.5,
-    fontWeight: '700',
-    letterSpacing: -0.3,
+    fontSize: 16,
+    fontWeight: '400',
+    letterSpacing: -0.2,
     lineHeight: 22,
   },
   body_text: {

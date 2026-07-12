@@ -2,7 +2,9 @@ import React, { useCallback } from 'react';
 import { View, Text, StyleSheet, Pressable, Linking, Alert, Platform, PermissionsAndroid } from 'react-native';
 import Animated, { FadeInDown, useSharedValue, useAnimatedStyle, withSpring } from 'react-native-reanimated';
 import { CallPayload } from '../../types/sdui';
+import { CallPayload } from '../../types/sdui';
 import { useTheme } from '../../theme/useTheme';
+import { triggerHaptic } from '../../utils/haptics';
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
@@ -13,7 +15,7 @@ interface CallActionCardProps {
 export const CallActionCard: React.FC<CallActionCardProps> = React.memo(({ payload }) => {
   const { name, phoneNumber } = payload;
   const buttonScale = useSharedValue(1);
-  const { colors: themeColors } = useTheme();
+  const { colors: themeColors, fonts } = useTheme();
 
   const buttonAnimatedStyle = useAnimatedStyle(() => {
     return {
@@ -30,6 +32,7 @@ export const CallActionCard: React.FC<CallActionCardProps> = React.memo(({ paylo
   }, [buttonScale]);
 
   const handleCall = useCallback(async () => {
+    triggerHaptic('impactMedium');
     // Request CALL_PHONE permission on Android
     if (Platform.OS === 'android') {
       try {
@@ -76,9 +79,9 @@ export const CallActionCard: React.FC<CallActionCardProps> = React.memo(({ paylo
       <View style={[styles.leftAccent, { backgroundColor: themeColors.primary }]} />
       <View style={styles.body}>
         <View style={styles.textContainer}>
-          <Text style={[styles.label, { color: themeColors.primary }]}>Call Action</Text>
-          <Text style={[styles.name, { color: themeColors.textPrimary }]}>{name}</Text>
-          <Text style={[styles.phoneNumber, { color: themeColors.textSecondary }]}>{phoneNumber}</Text>
+          <Text style={[styles.label, { color: themeColors.primary, fontFamily: fonts.sans }]}>Call Action</Text>
+          <Text style={[styles.name, { color: themeColors.textPrimary, fontFamily: fonts.display }]}>{name}</Text>
+          <Text style={[styles.phoneNumber, { color: themeColors.textSecondary, fontFamily: fonts.sans }]}>{phoneNumber}</Text>
         </View>
         <AnimatedPressable
           onPressIn={handlePressIn}
@@ -92,7 +95,7 @@ export const CallActionCard: React.FC<CallActionCardProps> = React.memo(({ paylo
           accessibilityRole="button"
           accessibilityLabel={`Call ${name}`}
         >
-          <Text style={[styles.buttonText, { color: themeColors.buttonText }]}>Call</Text>
+          <Text style={[styles.buttonText, { color: themeColors.buttonText, fontFamily: fonts.sans }]}>Call</Text>
         </AnimatedPressable>
       </View>
     </Animated.View>
@@ -134,8 +137,7 @@ const styles = StyleSheet.create({
     paddingRight: 16,
   },
   label: {
-    fontFamily: 'System',
-    fontWeight: '600',
+    fontWeight: '700',
     fontSize: 10,
     color: '#3B82F6',
     textTransform: 'uppercase',
@@ -143,15 +145,13 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   name: {
-    fontFamily: 'System',
-    fontWeight: '700',
+    fontWeight: '400',
     fontSize: 18,
     color: '#F9FAFB',
     marginBottom: 2,
   },
   phoneNumber: {
-    fontFamily: 'System',
-    fontWeight: '400',
+    fontWeight: '500',
     fontSize: 14,
     color: '#9CA3AF',
   },
@@ -165,8 +165,7 @@ const styles = StyleSheet.create({
     minWidth: 80,
   },
   buttonText: {
-    fontFamily: 'System',
-    fontWeight: '600',
+    fontWeight: '700',
     fontSize: 14,
     color: '#FFFFFF',
   },

@@ -9,6 +9,7 @@ import {
   StatusBar,
   Switch,
   Platform,
+  useWindowDimensions,
 } from 'react-native';
 import Animated, {
   useSharedValue,
@@ -44,7 +45,8 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = React.memo(({ onBac
   const dispatch = useAppDispatch();
   const currentMode = useAppSelector(selectThemeMode);
   const currentThemeType = useAppSelector(selectThemeType);
-  const { colors: themeColors, isDark } = useTheme();
+  const { colors: themeColors, isDark, fonts } = useTheme();
+  const { width } = useWindowDimensions();
 
   // Dropdown open/close state
   const [isOpen, setIsOpen] = useState(false);
@@ -58,9 +60,9 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = React.memo(({ onBac
   const [devToggle, setDevToggle] = useState(false);
 
   const themeOptions = [
-    { label: 'Default Palette', description: 'Standard indigo & violet accents', value: 'default' as ThemeType, primaryColor: currentMode === 'dark' ? '#6366F1' : '#4F46E5' },
-    { label: 'Sage - Light', description: 'Quiet oat background with forest accents', value: 'sage-light' as ThemeType, primaryColor: '#2e5739' },
-    { label: 'Sage - Dark', description: 'Deep moss backdrop with mint highlights', value: 'sage-dark' as ThemeType, primaryColor: '#8fb89a' },
+    { label: 'Default Palette', description: 'Editorial cream and dark navy', value: 'default' as ThemeType, primaryColor: '#cc785c' },
+    { label: 'Sage - Light', description: 'Quiet oat background with forest accents', value: 'sage-light' as ThemeType, primaryColor: '#456353' },
+    { label: 'Sage - Dark', description: 'Deep moss backdrop with mint highlights', value: 'sage-dark' as ThemeType, primaryColor: '#76a388' },
   ];
 
   const handleSelectTheme = useCallback((type: ThemeType) => {
@@ -105,20 +107,20 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = React.memo(({ onBac
         barStyle={isDark ? 'light-content' : 'dark-content'}
         backgroundColor={themeColors.background}
       />
-      <View style={styles.container}>
+      <View style={[styles.container, { width: '100%', maxWidth: 800, alignSelf: 'center' }]}>
         {/* Header Bar */}
         <View style={[styles.header, { borderBottomColor: themeColors.border }]}>
           <TouchableOpacity onPress={onBack} style={styles.backButton} activeOpacity={0.7}>
-            <Text style={[styles.backText, { color: themeColors.primary }]}>✕ Close</Text>
+            <Text style={[styles.backText, { color: themeColors.primary, fontFamily: fonts.sans }]}>✕ Close</Text>
           </TouchableOpacity>
-          <Text style={[styles.headerTitle, { color: themeColors.textPrimary }]}>Aesthetics & Settings</Text>
+          <Text style={[styles.headerTitle, { color: themeColors.textPrimary, fontFamily: fonts.display }]}>Aesthetics & Settings</Text>
           <View style={styles.headerSpacer} />
         </View>
 
         <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
           {/* Custom Accordion Dropdown Group */}
           <View style={styles.cardGroup}>
-            <Text style={[styles.groupLabel, { color: themeColors.textSecondary }]}>Theme & Design</Text>
+            <Text style={[styles.groupLabel, { color: themeColors.textSecondary, fontFamily: fonts.sans }]}>Theme & Design</Text>
             
             <View style={styles.dropdownContainer}>
               <TouchableOpacity
@@ -142,8 +144,8 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = React.memo(({ onBac
                   <View style={styles.selectorLeft}>
                     <View style={[styles.themePill, { backgroundColor: activeOption.primaryColor }]} />
                     <View style={styles.selectorTexts}>
-                      <Text style={[styles.selectorLabel, { color: themeColors.textSecondary }]}>Active Theme</Text>
-                      <Text style={[styles.selectorValue, { color: themeColors.textPrimary }]}>{activeOption.label}</Text>
+                      <Text style={[styles.selectorLabel, { color: themeColors.textSecondary, fontFamily: fonts.sans }]}>Active Theme</Text>
+                      <Text style={[styles.selectorValue, { color: themeColors.textPrimary, fontFamily: fonts.sans }]}>{activeOption.label}</Text>
                     </View>
                   </View>
                   <View style={[styles.chevronBadge, { backgroundColor: themeColors.border }]}>
@@ -179,10 +181,10 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = React.memo(({ onBac
                           <View style={styles.optionLeft}>
                             <View style={[styles.optionPill, { backgroundColor: opt.primaryColor }]} />
                             <View style={styles.optionTexts}>
-                              <Text style={[styles.optionLabel, { color: themeColors.textPrimary }, isSelected && styles.boldText]}>
+                              <Text style={[styles.optionLabel, { color: themeColors.textPrimary, fontFamily: fonts.sans }, isSelected && styles.boldText]}>
                                 {opt.label}
                               </Text>
-                              <Text style={[styles.optionDescription, { color: themeColors.textSecondary }]}>
+                              <Text style={[styles.optionDescription, { color: themeColors.textSecondary, fontFamily: fonts.sans }]}>
                                 {opt.description}
                               </Text>
                             </View>
@@ -214,9 +216,9 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = React.memo(({ onBac
                 ]}
               >
                 <View style={styles.rowLeftText}>
-                  <Text style={[styles.rowLabel, { color: themeColors.textPrimary }]}>Standard Dark Mode</Text>
-                  <Text style={[styles.rowDescription, { color: themeColors.textSecondary }]}>
-                    Toggle standard background to space-black matte
+                  <Text style={[styles.rowLabel, { color: themeColors.textPrimary, fontFamily: fonts.sans }]}>Standard Dark Mode</Text>
+                  <Text style={[styles.rowDescription, { color: themeColors.textSecondary, fontFamily: fonts.sans }]}>
+                    Toggle standard background to dark navy product surface
                   </Text>
                 </View>
                 <Switch
@@ -231,7 +233,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = React.memo(({ onBac
 
           {/* Real-time Miniature UI preview */}
           <Animated.View entering={FadeInDown.delay(200).duration(500)} style={styles.cardGroup}>
-            <Text style={[styles.groupLabel, { color: themeColors.textSecondary }]}>Live Interface Mockup</Text>
+            <Text style={[styles.groupLabel, { color: themeColors.textSecondary, fontFamily: fonts.sans }]}>Live Interface Mockup</Text>
             
             <View style={[styles.previewContainer, { backgroundColor: themeColors.card, borderColor: themeColors.border }]}>
               {/* Phone Status bar mock */}
@@ -246,30 +248,30 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = React.memo(({ onBac
 
               {/* Phone Header mock */}
               <View style={[styles.mockHeaderBar, { borderBottomColor: themeColors.border }]}>
-                <Text style={[styles.mockLogo, { color: themeColors.primary }]}>Sofi</Text>
+                <Text style={[styles.mockLogo, { color: themeColors.textPrimary, fontFamily: fonts.display }]}>✦ sofi</Text>
                 <View style={[styles.mockAvatar, { backgroundColor: themeColors.border }]} />
               </View>
 
               {/* Phone content mock */}
               <View style={[styles.mockCanvas, { backgroundColor: themeColors.background }]}>
-                <Text style={[styles.mockGreeting, { color: themeColors.primary }]}>sofi</Text>
-                <Text style={[styles.mockSubtitle, { color: themeColors.textSecondary }]}>Nothing new. SOFi will reach you here.</Text>
+                <Text style={[styles.mockGreeting, { color: themeColors.primary, fontFamily: fonts.display }]}>sofi</Text>
+                <Text style={[styles.mockSubtitle, { color: themeColors.textSecondary, fontFamily: fonts.sans }]}>Nothing new. SOFi will reach you here.</Text>
 
                 {/* Mock file card */}
                 <View style={[styles.mockCard, { backgroundColor: themeColors.card, borderColor: themeColors.border }]}>
                   <View style={[styles.mockAccentBar, { backgroundColor: themeColors.primary }]} />
                   <View style={styles.mockCardTexts}>
-                    <Text style={[styles.mockCardLabel, { color: themeColors.primary }]}>MD</Text>
-                    <Text style={[styles.mockCardTitle, { color: themeColors.textPrimary }]}>Research Report</Text>
+                    <Text style={[styles.mockCardLabel, { color: themeColors.primary, fontFamily: fonts.sans }]}>MD</Text>
+                    <Text style={[styles.mockCardTitle, { color: themeColors.textPrimary, fontFamily: fonts.sans }]}>Research Report</Text>
                   </View>
                   <Text style={[styles.mockCardBtnTxt, { color: themeColors.primary }]}>→</Text>
                 </View>
 
                 {/* Mock PDF pill */}
                 <View style={[styles.mockButton, { backgroundColor: themeColors.card, borderColor: themeColors.border, borderWidth: 1 }]}>
-                  <Text style={[styles.mockButtonTxt, { color: '#EF4444' }]}>PDF  </Text>
-                  <Text style={[styles.mockButtonTxt, { color: themeColors.textPrimary, flex: 1 }]}>Contract.pdf</Text>
-                  <Text style={[styles.mockButtonTxt, { color: '#EF4444' }]}>↗</Text>
+                  <Text style={[styles.mockButtonTxt, { color: '#EF4444', fontFamily: fonts.sans }]}>PDF  </Text>
+                  <Text style={[styles.mockButtonTxt, { color: themeColors.textPrimary, flex: 1, fontFamily: fonts.sans }]}>Contract.pdf</Text>
+                  <Text style={[styles.mockButtonTxt, { color: '#EF4444', fontFamily: fonts.sans }]}>↗</Text>
                 </View>
               </View>
             </View>
@@ -277,13 +279,13 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = React.memo(({ onBac
 
           {/* Additional Preferences Panel */}
           <Animated.View entering={FadeInDown.delay(300).duration(550)} style={styles.cardGroup}>
-            <Text style={[styles.groupLabel, { color: themeColors.textSecondary }]}>Device Preferences</Text>
+            <Text style={[styles.groupLabel, { color: themeColors.textSecondary, fontFamily: fonts.sans }]}>Device Preferences</Text>
             
             <View style={[styles.panelContainer, { backgroundColor: themeColors.card, borderColor: themeColors.border }]}>
               <View style={styles.panelRow}>
                 <View style={styles.rowLeftText}>
-                  <Text style={[styles.rowLabel, { color: themeColors.textPrimary }]}>Tactile Haptic Feedback</Text>
-                  <Text style={[styles.rowDescription, { color: themeColors.textSecondary }]}>Vibrate on card presses and actions</Text>
+                  <Text style={[styles.rowLabel, { color: themeColors.textPrimary, fontFamily: fonts.sans }]}>Tactile Haptic Feedback</Text>
+                  <Text style={[styles.rowDescription, { color: themeColors.textSecondary, fontFamily: fonts.sans }]}>Vibrate on card presses and actions</Text>
                 </View>
                 <Switch
                   value={hapticToggle}
@@ -295,8 +297,8 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = React.memo(({ onBac
               <View style={[styles.panelDivider, { backgroundColor: themeColors.border }]} />
               <View style={styles.panelRow}>
                 <View style={styles.rowLeftText}>
-                  <Text style={[styles.rowLabel, { color: themeColors.textPrimary }]}>Developer Diagnostics</Text>
-                  <Text style={[styles.rowDescription, { color: themeColors.textSecondary }]}>Display server-driven UI log streams</Text>
+                  <Text style={[styles.rowLabel, { color: themeColors.textPrimary, fontFamily: fonts.sans }]}>Developer Diagnostics</Text>
+                  <Text style={[styles.rowDescription, { color: themeColors.textSecondary, fontFamily: fonts.sans }]}>Display server-driven UI log streams</Text>
                 </View>
                 <Switch
                   value={devToggle}
@@ -309,7 +311,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = React.memo(({ onBac
           </Animated.View>
 
           {/* System metadata */}
-          <Text style={[styles.versionText, { color: themeColors.textSecondary }]}>
+          <Text style={[styles.versionText, { color: themeColors.textSecondary, fontFamily: fonts.sans }]}>
             Sofi App v1.0  ·  Built by Zafar
           </Text>
         </ScrollView>
@@ -343,8 +345,8 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   headerTitle: {
-    fontSize: 16,
-    fontWeight: '700',
+    fontSize: 18,
+    fontWeight: '400',
     letterSpacing: -0.2,
   },
   headerSpacer: {
@@ -421,7 +423,7 @@ const styles = StyleSheet.create({
   },
   selectorValue: {
     fontSize: 16,
-    fontWeight: '700',
+    fontWeight: '500',
   },
   chevronBadge: {
     width: 28,
@@ -486,7 +488,7 @@ const styles = StyleSheet.create({
   },
   optionLabel: {
     fontSize: 14,
-    fontWeight: '600',
+    fontWeight: '500',
   },
   optionDescription: {
     fontSize: 11,
@@ -529,7 +531,7 @@ const styles = StyleSheet.create({
   },
   rowLabel: {
     fontSize: 15,
-    fontWeight: '700',
+    fontWeight: '500',
   },
   rowDescription: {
     fontSize: 12,
@@ -594,8 +596,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 4,
   },
   mockLogo: {
-    fontSize: 14,
-    fontWeight: '800',
+    fontSize: 16,
+    fontWeight: '400',
   },
   mockAvatar: {
     width: 18,
@@ -608,8 +610,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   mockGreeting: {
-    fontSize: 16,
-    fontWeight: '700',
+    fontSize: 18,
+    fontWeight: '400',
     textAlign: 'center',
     marginTop: 6,
   },
@@ -639,12 +641,12 @@ const styles = StyleSheet.create({
   },
   mockCardLabel: {
     fontSize: 7,
-    fontWeight: '700',
+    fontWeight: '600',
     letterSpacing: 0.8,
   },
   mockCardTitle: {
     fontSize: 12,
-    fontWeight: '700',
+    fontWeight: '500',
   },
   mockCardBtn: {
     paddingVertical: 4,

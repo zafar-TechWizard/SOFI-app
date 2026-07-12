@@ -2,7 +2,9 @@ import React, { useCallback, useState } from 'react';
 import { View, Text, StyleSheet, Pressable, Linking, Alert, Platform, Switch, PermissionsAndroid } from 'react-native';
 import Animated, { FadeInDown, useSharedValue, useAnimatedStyle, withSpring } from 'react-native-reanimated';
 import { MessagePayload } from '../../types/sdui';
+import { MessagePayload } from '../../types/sdui';
 import { useTheme } from '../../theme/useTheme';
+import { triggerHaptic } from '../../utils/haptics';
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
@@ -14,7 +16,7 @@ export const MessageActionCard: React.FC<MessageActionCardProps> = React.memo(({
   const { name, phoneNumber, messageBody } = payload;
   const [useWhatsApp, setUseWhatsApp] = useState(false);
   const buttonScale = useSharedValue(1);
-  const { colors: themeColors } = useTheme();
+  const { colors: themeColors, fonts } = useTheme();
 
   const buttonAnimatedStyle = useAnimatedStyle(() => {
     return {
@@ -31,6 +33,7 @@ export const MessageActionCard: React.FC<MessageActionCardProps> = React.memo(({
   }, [buttonScale]);
 
   const handleSendMessage = useCallback(async () => {
+    triggerHaptic('impactMedium');
     if (useWhatsApp) {
       // 1. WhatsApp Delivery Flow
       const cleanPhone = phoneNumber.replace(/[^\d]/g, ''); // "+917206075613" -> "917206075613"
@@ -99,19 +102,22 @@ export const MessageActionCard: React.FC<MessageActionCardProps> = React.memo(({
       <View style={styles.body}>
         <View style={styles.contentColumn}>
           <View style={styles.textContainer}>
-            <Text style={[styles.label, { color: themeColors.accent }]}>SMS Action</Text>
-            <Text style={[styles.name, { color: themeColors.textPrimary }]}>Message to {name}</Text>
-            <Text numberOfLines={2} style={[styles.preview, { color: themeColors.textSecondary }]}>
+            <Text style={[styles.label, { color: themeColors.accent, fontFamily: fonts.sans }]}>SMS Action</Text>
+            <Text style={[styles.name, { color: themeColors.textPrimary, fontFamily: fonts.display }]}>Message to {name}</Text>
+            <Text numberOfLines={2} style={[styles.preview, { color: themeColors.textSecondary, fontFamily: fonts.sans }]}>
               "{messageBody}"
             </Text>
           </View>
           
           {/* Toggle switcher block */}
           <View style={styles.toggleRow}>
-            <Text style={[styles.toggleText, { color: themeColors.textSecondary }]}>Send via WhatsApp</Text>
+            <Text style={[styles.toggleText, { color: themeColors.textSecondary, fontFamily: fonts.sans }]}>Send via WhatsApp</Text>
             <Switch
               value={useWhatsApp}
-              onValueChange={setUseWhatsApp}
+              onValueChange={(val) => {
+                triggerHaptic('impactLight');
+                setUseWhatsApp(val);
+              }}
               trackColor={{ false: themeColors.border, true: '#10B981' }}
               thumbColor={useWhatsApp ? '#34D399' : themeColors.accent}
               style={styles.switch}
@@ -131,7 +137,7 @@ export const MessageActionCard: React.FC<MessageActionCardProps> = React.memo(({
           accessibilityRole="button"
           accessibilityLabel={`Send message to ${name}`}
         >
-          <Text style={[styles.buttonText, { color: themeColors.buttonText }]}>Send</Text>
+          <Text style={[styles.buttonText, { color: themeColors.buttonText, fontFamily: fonts.sans }]}>Send</Text>
         </AnimatedPressable>
       </View>
     </Animated.View>
@@ -176,8 +182,7 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   label: {
-    fontFamily: 'System',
-    fontWeight: '600',
+    fontWeight: '700',
     fontSize: 10,
     color: '#8B5CF6',
     textTransform: 'uppercase',
@@ -185,15 +190,13 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   name: {
-    fontFamily: 'System',
-    fontWeight: '700',
+    fontWeight: '400',
     fontSize: 18,
     color: '#F9FAFB',
     marginBottom: 4,
   },
   preview: {
-    fontFamily: 'System',
-    fontWeight: '400',
+    fontWeight: '500',
     fontSize: 13,
     color: '#9CA3AF',
     fontStyle: 'italic',
@@ -205,7 +208,6 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   toggleText: {
-    fontFamily: 'System',
     fontWeight: '500',
     fontSize: 12,
     color: '#9CA3AF',
@@ -223,8 +225,7 @@ const styles = StyleSheet.create({
     minWidth: 80,
   },
   buttonText: {
-    fontFamily: 'System',
-    fontWeight: '600',
+    fontWeight: '700',
     fontSize: 14,
     color: '#FFFFFF',
   },

@@ -1,0 +1,49 @@
+{
+  "name": "Sofi",
+  "version": "0.0.1",
+  "private": true,
+  "scripts": {
+    "android": "react-native run-android",
+    "ios": "react-native run-ios",
+    "start": "react-native start",
+    "tsc": "tsc",
+    "postinstall": "node -e \"const fs=require('fs'),p='node_modules/react-native-svg/common/cpp/react/renderer/components/rnsvg/RNSVGLayoutableShadowNode.cpp';try{let c=fs.readFileSync(p,'utf8');if(c.includes('StyleSizeLength')){fs.writeFileSync(p,c.replace(/yoga::StyleSizeLength/g,'yoga::StyleLength'));console.log('Applied: react-native-svg Yoga RN0.76 fix');}}catch(e){}\""
+  },
+  "dependencies": {
+    "@notifee/react-native": "^7.8.2",
+    "@react-native-async-storage/async-storage": "^2.1.0",
+    "@react-native-firebase/app": "^25.1.0",
+    "@react-native-firebase/database": "^25.1.0",
+    "@react-native-firebase/messaging": "^25.1.0",
+    "@react-native-firebase/storage": "^25.1.0",
+    "@react-navigation/native": "^7.3.7",
+    "@react-navigation/native-stack": "^6.11.0",
+    "@reduxjs/toolkit": "^2.2.7",
+    "react": "18.3.1",
+    "react-native": "0.76.0",
+    "react-native-marked": "^8.1.0",
+    "react-native-reanimated": "3.16.1",
+    "react-native-safe-area-context": "^5.8.0",
+    "react-native-screens": "^3.35.0",
+    "react-native-svg": "^15.15.5",
+    "react-redux": "^9.1.2",
+    "redux-persist": "^6.0.0"
+  },
+  "devDependencies": {
+    "@babel/core": "^7.25.2",
+    "@babel/runtime": "^7.25.0",
+    "@react-native-community/cli": "15.0.0",
+    "@react-native-community/cli-platform-android": "15.0.0",
+    "@react-native-community/cli-platform-ios": "15.0.0",
+    "@react-native/babel-preset": "0.76.0",
+    "@react-native/metro-config": "0.76.0",
+    "@react-native/typescript-config": "0.76.0",
+    "@types/jest": "^30.0.0",
+    "@types/react": "^18.3.1",
+    "patch-package": "^8.0.1",
+    "typescript": "^5.5.4"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

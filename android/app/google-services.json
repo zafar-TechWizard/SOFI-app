@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "299113785279",
+    "project_id": "ai-sofi-assistant",
+    "storage_bucket": "ai-sofi-assistant.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:299113785279:android:8ab6d4b37a912c281f230a",
+        "android_client_info": {
+          "package_name": "com.sofi"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCF-xeUtbKwMdv1AvKu2S6FsdFdLvoHwOg"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -10,6 +10,7 @@ import {
   Switch,
   Platform,
   useWindowDimensions,
+  TextInput,
 } from 'react-native';
 import Animated, {
   useSharedValue,
@@ -22,10 +23,21 @@ import Animated, {
   Layout,
 } from 'react-native-reanimated';
 import { useAppDispatch, useAppSelector } from '../../store/hooks';
-import { setTheme, setThemeType, selectThemeMode, selectThemeType, ThemeType } from '../../store/themeSlice';
-import { useTheme } from '../../theme/useTheme';
+import {
+  setTheme,
+  setThemeType,
+  selectThemeMode,
+  selectThemeType,
+  ThemeType,
+  setAccentPreset,
+  setCustomAccent,
+  selectAccentPreset,
+  selectCustomAccent,
+} from '../../store/themeSlice';
+import { useTheme, ACCENT_PRESETS } from '../../theme/useTheme';
 
 import { useNavigation, DrawerActions } from '@react-navigation/native';
+import { triggerHaptic } from '../../utils/haptics';
 
 // Custom Vector Chevron component drawn using React Native Views for crisp rendering
 const Chevron: React.FC<{ color: string; animStyle: any }> = React.memo(({ color, animStyle }) => {
@@ -43,62 +55,60 @@ export const SettingsScreen: React.FC = React.memo(() => {
   const dispatch = useAppDispatch();
   const navigation = useNavigation();
   const currentMode = useAppSelector(selectThemeMode);
-  const currentThemeType = useAppSelector(selectThemeType);
+  const activePreset = useAppSelector(selectAccentPreset);
+  const customAccentValue = useAppSelector(selectCustomAccent);
+
   const { colors: themeColors, isDark, fonts } = useTheme();
   const { width } = useWindowDimensions();
-
-  // Dropdown open/close state
-  const [isOpen, setIsOpen] = useState(false);
-
-  // Chevron rotation shared value
-  const chevronRotation = useSharedValue(0);
-  const triggerScale = useSharedValue(1);
 
   // Switch preferences states
   const [hapticToggle, setHapticToggle] = useState(true);
   const [devToggle, setDevToggle] = useState(false);
 
-  const themeOptions = [
-    { label: 'Default Palette', description: 'Editorial cream and dark navy', value: 'default' as ThemeType, primaryColor: '#cc785c' },
-    { label: 'Sage - Light', description: 'Quiet oat background with forest accents', value: 'sage-light' as ThemeType, primaryColor: '#456353' },
-    { label: 'Sage - Dark', description: 'Deep moss backdrop with mint highlights', value: 'sage-dark' as ThemeType, primaryColor: '#76a388' },
-  ];
+  // Hex input state
+  const [hexInput, setHexInput] = useState(customAccentValue || '');
+  const [hexError, setHexError] = useState<string | null>(null);
 
-  const handleSelectTheme = useCallback((type: ThemeType) => {
-    dispatch(setThemeType(type));
-    setIsOpen(false);
-  }, [dispatch]);
+  // Sync custom hex input state when value changes in store
+  useEffect(() => {
+    setHexInput(customAccentValue || '');
+    setHexError(null);
+  }, [customAccentValue]);
 
   const handleToggleDefaultMode = useCallback(() => {
     dispatch(setTheme(currentMode === 'light' ? 'dark' : 'light'));
   }, [dispatch, currentMode]);
 
-  const activeOption = themeOptions.find(opt => opt.value === currentThemeType) || themeOptions[0];
+  const handleSelectPreset = useCallback((preset: string) => {
+    triggerHaptic('impactLight');
+    dispatch(setAccentPreset(preset));
+  }, [dispatch]);
 
-  // Rotate chevron on state toggle
-  useEffect(() => {
-    chevronRotation.value = withTiming(isOpen ? 180 : 0, { duration: 250 });
-  }, [isOpen, chevronRotation]);
+  const isValidHex = (hex: string) => {
+    return /^#[0-9A-Fa-f]{6}$|^#[0-9A-Fa-f]{3}$/.test(hex);
+  };
 
-  const chevronAnimatedStyle = useAnimatedStyle(() => {
-    return {
-      transform: [{ rotate: `${chevronRotation.value}deg` }],
-    };
-  });
+  const handleApplyCustomHex = useCallback(() => {
+    triggerHaptic('impactMedium');
+    // Auto-prepend hash if missing
+    let formatted = hexInput.trim();
+    if (formatted && !formatted.startsWith('#')) {
+      formatted = '#' + formatted;
+    }
+    
+    if (!formatted) {
+      dispatch(setCustomAccent(null));
+      setHexError(null);
+      return;
+    }
 
-  const triggerAnimatedStyle = useAnimatedStyle(() => {
-    return {
-      transform: [{ scale: triggerScale.value }],
-    };
-  });
-
-  const handlePressIn = useCallback(() => {
-    triggerScale.value = withSpring(0.97, { damping: 10, stiffness: 350 });
-  }, [triggerScale]);
-
-  const handlePressOut = useCallback(() => {
-    triggerScale.value = withSpring(1, { damping: 10, stiffness: 350 });
-  }, [triggerScale]);
+    if (isValidHex(formatted)) {
+      dispatch(setCustomAccent(formatted));
+      setHexError(null);
+    } else {
+      setHexError('Invalid hex code. Use e.g. #FF0055');
+    }
+  }, [dispatch, hexInput]);
 
   return (
     <SafeAreaView style={[styles.safeArea, { backgroundColor: themeColors.background }]}>
@@ -117,118 +127,144 @@ export const SettingsScreen: React.FC = React.memo(() => {
         </View>
 
         <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
-          {/* Custom Accordion Dropdown Group */}
+          {/* Theme & Design Group */}
           <View style={styles.cardGroup}>
             <Text style={[styles.groupLabel, { color: themeColors.textSecondary, fontFamily: fonts.sans }]}>Theme & Design</Text>
-            
-            <View style={styles.dropdownContainer}>
-              <TouchableOpacity
-                onPressIn={handlePressIn}
-                onPressOut={handlePressOut}
-                onPress={() => setIsOpen(!isOpen)}
-                activeOpacity={1}
-              >
-                <Animated.View
-                  style={[
-                    styles.selectorCard,
-                    {
-                      backgroundColor: themeColors.card,
-                      borderColor: themeColors.border,
-                      borderBottomLeftRadius: isOpen ? 0 : 16,
-                      borderBottomRightRadius: isOpen ? 0 : 16,
-                    },
-                    triggerAnimatedStyle
-                  ]}
-                >
-                  <View style={styles.selectorLeft}>
-                    <View style={[styles.themePill, { backgroundColor: activeOption.primaryColor }]} />
-                    <View style={styles.selectorTexts}>
-                      <Text style={[styles.selectorLabel, { color: themeColors.textSecondary, fontFamily: fonts.sans }]}>Active Theme</Text>
-                      <Text style={[styles.selectorValue, { color: themeColors.textPrimary, fontFamily: fonts.sans }]}>{activeOption.label}</Text>
-                    </View>
-                  </View>
-                  <View style={[styles.chevronBadge, { backgroundColor: themeColors.border }]}>
-                    <Chevron color={themeColors.textSecondary} animStyle={chevronAnimatedStyle} />
-                  </View>
-                </Animated.View>
-              </TouchableOpacity>
-
-              {/* Seamlessly connected dropdown options card */}
-              {isOpen && (
-                <Animated.View
-                  entering={FadeIn.duration(200)}
-                  exiting={FadeOut.duration(150)}
-                  layout={Layout.springify().damping(18)}
-                  style={[
-                    styles.optionsCard,
-                    {
-                      backgroundColor: themeColors.card,
-                      borderColor: themeColors.border,
-                    },
-                  ]}
-                >
-                  {themeOptions.map((opt, idx) => {
-                    const isSelected = currentThemeType === opt.value;
-                    return (
-                      <View key={opt.value}>
-                        {idx > 0 && <View style={[styles.itemDivider, { backgroundColor: themeColors.border }]} />}
-                        <TouchableOpacity
-                          style={styles.optionRow}
-                          onPress={() => handleSelectTheme(opt.value)}
-                          activeOpacity={0.7}
-                        >
-                          <View style={styles.optionLeft}>
-                            <View style={[styles.optionPill, { backgroundColor: opt.primaryColor }]} />
-                            <View style={styles.optionTexts}>
-                              <Text style={[styles.optionLabel, { color: themeColors.textPrimary, fontFamily: fonts.sans }, isSelected && styles.boldText]}>
-                                {opt.label}
-                              </Text>
-                              <Text style={[styles.optionDescription, { color: themeColors.textSecondary, fontFamily: fonts.sans }]}>
-                                {opt.description}
-                              </Text>
-                            </View>
-                          </View>
-                          {isSelected && (
-                            <View style={[styles.activeCheckCircle, { backgroundColor: themeColors.primary }]}>
-                              <Text style={styles.activeCheck}>✓</Text>
-                            </View>
-                          )}
-                        </TouchableOpacity>
-                      </View>
-                    );
-                  })}
-                </Animated.View>
-              )}
+            <View
+              style={[
+                styles.settingRowCard,
+                {
+                  backgroundColor: themeColors.card,
+                  borderColor: themeColors.border,
+                },
+              ]}
+            >
+              <View style={styles.rowLeftText}>
+                <Text style={[styles.rowLabel, { color: themeColors.textPrimary, fontFamily: fonts.sans }]}>Dark Mode</Text>
+                <Text style={[styles.rowDescription, { color: themeColors.textSecondary, fontFamily: fonts.sans }]}>
+                  Toggle dark mode utilizing the premium dark ink style.
+                </Text>
+              </View>
+              <Switch
+                value={currentMode === 'dark'}
+                onValueChange={handleToggleDefaultMode}
+                trackColor={{ false: themeColors.border, true: themeColors.primary }}
+                thumbColor={currentMode === 'dark' ? themeColors.primary : '#A0AEC0'}
+              />
             </View>
           </View>
 
-          {/* Conditional Mode Switch Card */}
-          {currentThemeType === 'default' && (
-            <Animated.View entering={FadeInDown.delay(100).duration(450)} style={styles.cardGroup}>
-              <View
-                style={[
-                  styles.settingRowCard,
-                  {
-                    backgroundColor: themeColors.card,
-                    borderColor: themeColors.border,
-                  },
-                ]}
-              >
-                <View style={styles.rowLeftText}>
-                  <Text style={[styles.rowLabel, { color: themeColors.textPrimary, fontFamily: fonts.sans }]}>Standard Dark Mode</Text>
-                  <Text style={[styles.rowDescription, { color: themeColors.textSecondary, fontFamily: fonts.sans }]}>
-                    Toggle standard background to dark navy product surface
-                  </Text>
+          {/* Accent Color Selection Group */}
+          <View style={styles.cardGroup}>
+            <Text style={[styles.groupLabel, { color: themeColors.textSecondary, fontFamily: fonts.sans }]}>Accent Color</Text>
+            <View
+              style={[
+                styles.panelContainer,
+                {
+                  backgroundColor: themeColors.card,
+                  borderColor: themeColors.border,
+                  padding: 16,
+                  borderRadius: 16,
+                  borderWidth: 1,
+                  gap: 16,
+                },
+              ]}
+            >
+              {/* Preset colors row */}
+              <View>
+                <Text style={[styles.rowLabel, { color: themeColors.textPrimary, fontFamily: fonts.sans, marginBottom: 12 }]}>Preset Accent Colors</Text>
+                <View style={{ flexDirection: 'row', gap: 14, alignItems: 'center' }}>
+                  {Object.keys(ACCENT_PRESETS).map((key) => {
+                    const presetColors = ACCENT_PRESETS[key];
+                    const displayColor = isDark ? presetColors.dark : presetColors.light;
+                    const isSelected = activePreset === key && !customAccentValue;
+                    
+                    return (
+                      <TouchableOpacity
+                        key={key}
+                        onPress={() => handleSelectPreset(key)}
+                        activeOpacity={0.7}
+                        style={[
+                          styles.presetCircle,
+                          {
+                            backgroundColor: displayColor,
+                            borderColor: themeColors.textPrimary,
+                            borderWidth: isSelected ? 2 : 0,
+                            transform: [{ scale: isSelected ? 1.15 : 1 }],
+                          }
+                        ]}
+                      >
+                        {isSelected && (
+                          <Text style={[styles.checkMarkText, { color: isDark ? '#000000' : '#ffffff' }]}>✓</Text>
+                        )}
+                      </TouchableOpacity>
+                    );
+                  })}
                 </View>
-                <Switch
-                  value={currentMode === 'dark'}
-                  onValueChange={handleToggleDefaultMode}
-                  trackColor={{ false: themeColors.border, true: themeColors.primary }}
-                  thumbColor={currentMode === 'dark' ? themeColors.primary : '#A0AEC0'}
-                />
               </View>
-            </Animated.View>
-          )}
+
+              <View style={[styles.panelDivider, { backgroundColor: themeColors.border }]} />
+
+              {/* Custom Hex Code input */}
+              <View>
+                <Text style={[styles.rowLabel, { color: themeColors.textPrimary, fontFamily: fonts.sans, marginBottom: 8 }]}>Custom Hex Accent</Text>
+                <Text style={[styles.rowDescription, { color: themeColors.textSecondary, fontFamily: fonts.sans, marginBottom: 12 }]}>
+                  Type any hex code (e.g. #FF3B30) to customize your accent.
+                </Text>
+                
+                <View style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}>
+                  <View style={{ flex: 1, position: 'relative', justifyContent: 'center' }}>
+                    <TextInput
+                      value={hexInput}
+                      onChangeText={setHexInput}
+                      placeholder="#7C3AED"
+                      placeholderTextColor={themeColors.textTertiary}
+                      autoCapitalize="characters"
+                      maxLength={7}
+                      style={[
+                        styles.hexInput,
+                        {
+                          backgroundColor: themeColors.background,
+                          color: themeColors.textPrimary,
+                          borderColor: hexError ? '#EF4444' : themeColors.border,
+                          fontFamily: fonts.monospace,
+                        }
+                      ]}
+                    />
+                    {hexInput.startsWith('#') && hexInput.length >= 4 && isValidHex(hexInput) && (
+                      <View
+                        style={[
+                          styles.hexPreviewIndicator,
+                          {
+                            backgroundColor: hexInput,
+                            borderColor: themeColors.border,
+                          }
+                        ]}
+                      />
+                    )}
+                  </View>
+
+                  <TouchableOpacity
+                    onPress={handleApplyCustomHex}
+                    activeOpacity={0.8}
+                    style={[
+                      styles.applyBtn,
+                      {
+                        backgroundColor: themeColors.buttonBackground,
+                      }
+                    ]}
+                  >
+                    <Text style={[styles.applyBtnText, { color: themeColors.buttonText, fontFamily: fonts.sans }]}>
+                      Apply
+                    </Text>
+                  </TouchableOpacity>
+                </View>
+                {hexError && (
+                  <Text style={[styles.hexErrorText, { fontFamily: fonts.sans }]}>{hexError}</Text>
+                )}
+              </View>
+            </View>
+          </View>
 
           {/* Real-time Miniature UI preview */}
           <Animated.View entering={FadeInDown.delay(200).duration(500)} style={styles.cardGroup}>
@@ -247,7 +283,9 @@ export const SettingsScreen: React.FC = React.memo(() => {
 
               {/* Phone Header mock */}
               <View style={[styles.mockHeaderBar, { borderBottomColor: themeColors.border }]}>
-                <Text style={[styles.mockLogo, { color: themeColors.textPrimary, fontFamily: fonts.display }]}>✦ sofi</Text>
+                <Text style={[styles.mockLogo, { color: themeColors.textPrimary, fontFamily: fonts.display }]}>
+                  <Text style={{ color: themeColors.accent }}>✦</Text> sofi
+                </Text>
                 <View style={[styles.mockAvatar, { backgroundColor: themeColors.border }]} />
               </View>
 
@@ -258,12 +296,12 @@ export const SettingsScreen: React.FC = React.memo(() => {
 
                 {/* Mock file card */}
                 <View style={[styles.mockCard, { backgroundColor: themeColors.card, borderColor: themeColors.border }]}>
-                  <View style={[styles.mockAccentBar, { backgroundColor: themeColors.primary }]} />
+                  <View style={[styles.mockAccentBar, { backgroundColor: themeColors.accent }]} />
                   <View style={styles.mockCardTexts}>
-                    <Text style={[styles.mockCardLabel, { color: themeColors.primary, fontFamily: fonts.sans }]}>MD</Text>
+                    <Text style={[styles.mockCardLabel, { color: themeColors.accent, fontFamily: fonts.sans }]}>MD</Text>
                     <Text style={[styles.mockCardTitle, { color: themeColors.textPrimary, fontFamily: fonts.sans }]}>Research Report</Text>
                   </View>
-                  <Text style={[styles.mockCardBtnTxt, { color: themeColors.primary }]}>→</Text>
+                  <Text style={[styles.mockCardBtnTxt, { color: themeColors.accent }]}>→</Text>
                 </View>
 
                 {/* Mock PDF pill */}
@@ -682,6 +720,52 @@ const styles = StyleSheet.create({
   panelDivider: {
     height: 1,
     width: '100%',
+  },
+  presetCircle: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  checkMarkText: {
+    fontSize: 14,
+    fontWeight: '800',
+    top: -0.5,
+  },
+  hexInput: {
+    height: 44,
+    borderRadius: 8,
+    borderWidth: 1,
+    paddingLeft: 12,
+    paddingRight: 40,
+    fontSize: 14,
+    letterSpacing: 1,
+  },
+  hexPreviewIndicator: {
+    position: 'absolute',
+    right: 12,
+    top: 12,
+    width: 20,
+    height: 20,
+    borderRadius: 10,
+    borderWidth: 1,
+  },
+  applyBtn: {
+    height: 44,
+    paddingHorizontal: 20,
+    borderRadius: 8,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  applyBtnText: {
+    fontSize: 14,
+    fontWeight: '600',
+  },
+  hexErrorText: {
+    color: '#EF4444',
+    fontSize: 12,
+    marginTop: 6,
   },
   versionText: {
     textAlign: 'center',

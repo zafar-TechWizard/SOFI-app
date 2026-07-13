@@ -1,82 +1,82 @@
 export const colors = {
   light: {
-    background:       '#faf9f5', // Cream canvas
-    surface:          '#efe9de', // Light cream cards
-    card:             '#efe9de', // Feature cards
-    primary:          '#cc785c', // Coral
-    accent:           '#5db8a6', // Accent teal
-    textPrimary:      '#141413', // Ink
-    textSecondary:    '#3d3d3a', // Body
-    textTertiary:     '#6c6a64', // Muted
-    border:           '#e6dfd8', // Hairline
-    borderSubtle:     '#ebe6df', // Hairline soft
-    shadow:           'rgba(20,20,19,0.08)',
-    buttonBackground: '#cc785c',
+    background:       '#f4f4f7', // Onboarding light grey-blue canvas
+    surface:          '#ffffff', // Clean white card base
+    card:             '#ffffff', // Feature card
+    primary:          '#050505', // Deep black ink
+    accent:           '#7c3aed', // Premium violet point-light rim
+    textPrimary:      '#050505', // Deep black ink text
+    textSecondary:    '#4b5563', // Slate gray secondary text
+    textTertiary:     '#8e94a0', // Muted watermark gray
+    border:           '#e2e2e8', // Light watermark border
+    borderSubtle:     '#ededf2', // Hairline borders
+    shadow:           'rgba(5, 5, 5, 0.05)',
+    buttonBackground: '#050505',
     buttonText:       '#ffffff',
-    glow:             'rgba(204, 120, 92, 0.12)',
-    success:          '#5db872',
-    warning:          '#e8a55a',
-    error:            '#c64545',
+    glow:             'rgba(124, 58, 237, 0.08)',
+    success:          '#10B981',
+    warning:          '#F59E0B',
+    error:            '#EF4444',
   },
   dark: {
-    background:       '#181715', // Dark navy product surface
-    surface:          '#252320', // Dark elevated
-    card:             '#1f1e1b', // Dark soft
-    primary:          '#cc785c', // Coral
-    accent:           '#5db8a6',
-    textPrimary:      '#faf9f5', // Cream-tinted white on dark
-    textSecondary:    '#a09d96', // On dark soft
-    textTertiary:     '#6c6a64',
-    border:           '#2d2b27', // Dark hairline
-    borderSubtle:     '#252320', // Dark hairline soft
-    shadow:           'rgba(0,0,0,0.3)',
-    buttonBackground: '#cc785c',
-    buttonText:       '#ffffff',
-    glow:             'rgba(204, 120, 92, 0.18)',
-    success:          '#5db872',
-    warning:          '#e8a55a',
-    error:            '#c64545',
+    background:       '#0b0b0c', // Dark charcoal/ink canvas
+    surface:          '#161618', // Lighter elevated dark surface
+    card:             '#131316', // Lighter container depth
+    primary:          '#f4f4f7', // Light grey text/accents
+    accent:           '#a78bfa', // Lighter violet rim glow
+    textPrimary:      '#f4f4f7', // White text on dark background
+    textSecondary:    '#9ca3af', // Gray secondary text
+    textTertiary:     '#4b5563', // Muted text
+    border:           '#222226', // Muted dark line
+    borderSubtle:     '#1a1a1e', // Subtle border
+    shadow:           'rgba(0, 0, 0, 0.4)',
+    buttonBackground: '#f4f4f7',
+    buttonText:       '#0b0b0c',
+    glow:             'rgba(167, 139, 250, 0.15)',
+    success:          '#34D399',
+    warning:          '#FBBF24',
+    error:            '#F87171',
   },
+  // Maintain backward compatibility for sage variants by mapping them directly to our new colors
   'sage-light': {
-    background:       '#f2f4ec',
-    surface:          '#e7eadf',
-    card:             '#e7eadf',
-    primary:          '#456353',
-    accent:           '#6d8c7c',
-    textPrimary:      '#161c18',
-    textSecondary:    '#404a43',
-    textTertiary:     '#6e7871',
-    border:           '#d8dbcd',
-    borderSubtle:     '#e3e8d8',
-    shadow:           'rgba(22,28,24,0.08)',
-    buttonBackground: '#456353',
+    background:       '#f4f4f7',
+    surface:          '#ffffff',
+    card:             '#ffffff',
+    primary:          '#050505',
+    accent:           '#7c3aed',
+    textPrimary:      '#050505',
+    textSecondary:    '#4b5563',
+    textTertiary:     '#8e94a0',
+    border:           '#e2e2e8',
+    borderSubtle:     '#ededf2',
+    shadow:           'rgba(5, 5, 5, 0.05)',
+    buttonBackground: '#050505',
     buttonText:       '#ffffff',
-    glow:             'rgba(69, 99, 83, 0.12)',
-    success:          '#456353',
-    warning:          '#cca152',
-    error:            '#b85252',
+    glow:             'rgba(124, 58, 237, 0.08)',
+    success:          '#10B981',
+    warning:          '#F59E0B',
+    error:            '#EF4444',
   },
   'sage-dark': {
-    background:       '#121614',
-    surface:          '#1b211d',
-    card:             '#171c19',
-    primary:          '#76a388',
-    accent:           '#597d67',
-    textPrimary:      '#f2f4ec',
-    textSecondary:    '#9ca6a0',
-    textTertiary:     '#6b736e',
-    border:           '#272e2a',
-    borderSubtle:     '#1f2622',
-    shadow:           'rgba(0,0,0,0.3)',
-    buttonBackground: '#76a388',
-    buttonText:       '#ffffff',
-    glow:             'rgba(118, 163, 136, 0.18)',
-    success:          '#76a388',
-    warning:          '#cca152',
-    error:            '#b85252',
+    background:       '#0b0b0c',
+    surface:          '#161618',
+    card:             '#131316',
+    primary:          '#f4f4f7',
+    accent:           '#a78bfa',
+    textPrimary:      '#f4f4f7',
+    textSecondary:    '#9ca3af',
+    textTertiary:     '#4b5563',
+    border:           '#222226',
+    borderSubtle:     '#1a1a1e',
+    shadow:           'rgba(0, 0, 0, 0.4)',
+    buttonBackground: '#f4f4f7',
+    buttonText:       '#0b0b0c',
+    glow:             'rgba(167, 139, 250, 0.15)',
+    success:          '#34D399',
+    warning:          '#FBBF24',
+    error:            '#F87171',
   },
 } as const;
-
 export type ThemeColors = {
-  [K in keyof typeof colors.light]: string;
+  -readonly [K in keyof typeof colors.light]: string;
 };

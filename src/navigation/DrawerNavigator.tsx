@@ -21,7 +21,7 @@ const CustomDrawerContent = (props: DrawerContentComponentProps) => {
   return (
     <DrawerContentScrollView {...props} style={[styles.drawerContainer, { backgroundColor: colors.surface }]}>
       <View style={styles.header}>
-        <Text style={[styles.wordmarkIcon, { color: colors.textPrimary }]}>✦</Text>
+        <Text style={[styles.wordmarkIcon, { color: colors.accent }]}>✦</Text>
         <Text style={[styles.wordmark, { color: colors.textPrimary, fontFamily: fonts.display }]}>sofi</Text>
       </View>
       
@@ -41,10 +41,10 @@ const CustomDrawerContent = (props: DrawerContentComponentProps) => {
                 isFocused ? { backgroundColor: colors.background, borderColor: colors.border } : { borderColor: 'transparent' }
               ]}
             >
-              {isFocused && <View style={[styles.activeIndicator, { backgroundColor: colors.primary }]} />}
+              {isFocused && <View style={[styles.activeIndicator, { backgroundColor: colors.accent }]} />}
               <Text style={[
                 styles.menuLabel, 
-                { color: isFocused ? colors.textPrimary : colors.textSecondary, fontFamily: fonts.sans, fontWeight: isFocused ? '600' : '400' }
+                { color: isFocused ? colors.accent : colors.textSecondary, fontFamily: fonts.sans, fontWeight: isFocused ? '600' : '400' }
               ]}>
                 {label}
               </Text>

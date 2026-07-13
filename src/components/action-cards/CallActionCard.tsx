@@ -75,10 +75,10 @@ export const CallActionCard: React.FC<CallActionCardProps> = React.memo(({ paylo
         },
       ]}
     >
-      <View style={[styles.leftAccent, { backgroundColor: themeColors.primary }]} />
+      <View style={[styles.leftAccent, { backgroundColor: themeColors.accent }]} />
       <View style={styles.body}>
         <View style={styles.textContainer}>
-          <Text style={[styles.label, { color: themeColors.primary, fontFamily: fonts.sans }]}>Call Action</Text>
+          <Text style={[styles.label, { color: themeColors.accent, fontFamily: fonts.sans }]}>Call Action</Text>
           <Text style={[styles.name, { color: themeColors.textPrimary, fontFamily: fonts.display }]}>{name}</Text>
           <Text style={[styles.phoneNumber, { color: themeColors.textSecondary, fontFamily: fonts.sans }]}>{phoneNumber}</Text>
         </View>

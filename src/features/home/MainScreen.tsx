@@ -163,7 +163,7 @@ export const MainScreen: React.FC = React.memo(() => {
         {/* Wordmark with premium aesthetic */}
         <View style={styles.headerLeft}>
           <View style={styles.wordmarkContainer}>
-            <Text style={[styles.wordmarkIcon, { color: c.textPrimary }]}>✦</Text>
+            <Text style={[styles.wordmarkIcon, { color: c.accent }]}>✦</Text>
             <Text style={[styles.wordmark, { color: c.textPrimary, fontFamily: fonts.display }]}>sofi</Text>
           </View>
         </View>

@@ -2,7 +2,6 @@ import React, { useCallback, useState } from 'react';
 import { View, Text, StyleSheet, Pressable, Linking, Alert, Platform, Switch, PermissionsAndroid } from 'react-native';
 import Animated, { FadeInDown, useSharedValue, useAnimatedStyle, withSpring } from 'react-native-reanimated';
 import { MessagePayload } from '../../types/sdui';
-import { MessagePayload } from '../../types/sdui';
 import { useTheme } from '../../theme/useTheme';
 import { triggerHaptic } from '../../utils/haptics';
 

@@ -49,7 +49,7 @@ function handleNotificationTap(remoteMessage: any): void {
     try {
       const card: OutboxCard = JSON.parse(data.card_json);
       // Small delay to let NavigationContainer mount after quit-state boot
-      setTimeout(() => navigateToCard(card), 300);
+      setTimeout(() => navigateToCard(card as any), 300);
     } catch {
       // malformed payload — do nothing
     }

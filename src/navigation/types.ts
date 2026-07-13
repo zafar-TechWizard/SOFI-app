@@ -3,9 +3,10 @@ import { RouteProp } from '@react-navigation/native';
 import { FileCardPayload } from '../types/sdui';
 
 export type RootStackParamList = {
-  Main: undefined;
+  Onboarding: undefined;
+  Drawer: undefined;
   CardDetail: { card: FileCardPayload };
 };
 
-export type MainNavigationProp = NativeStackNavigationProp<RootStackParamList, 'Main'>;
+export type MainNavigationProp = NativeStackNavigationProp<RootStackParamList, 'Drawer'>;
 export type CardDetailRouteProp = RouteProp<RootStackParamList, 'CardDetail'>;

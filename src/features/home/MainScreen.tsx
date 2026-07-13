@@ -23,8 +23,8 @@ import Animated, {
 import { useTheme } from '../../theme/useTheme';
 import { useOutbox } from '../../hooks/useOutbox';
 import { FileCardRenderer } from '../../components/file-cards/FileCardRenderer';
-import { SettingsScreen } from '../settings/SettingsScreen';
 import { triggerHaptic } from '../../utils/haptics';
+import { useNavigation, DrawerActions } from '@react-navigation/native';
 
 // ── Relative time ──────────────────────────────────────────────────────────────
 
@@ -116,7 +116,7 @@ EmptyState.displayName = 'EmptyState';
 export const MainScreen: React.FC = React.memo(() => {
   const { colors: c, isDark, fonts, spacing } = useTheme();
   const { width } = useWindowDimensions();
-  const [showSettings, setShowSettings] = useState(false);
+  const navigation = useNavigation();
 
   const { cards, dismiss, isLoaded } = useOutbox();
 
@@ -137,13 +137,10 @@ export const MainScreen: React.FC = React.memo(() => {
     settingsBtnScale.value = withSpring(1, { damping: 12, stiffness: 300 });
   }, [settingsBtnScale]);
 
-  if (showSettings) {
-    return (
-      <Animated.View entering={FadeIn.duration(250)} style={{ flex: 1 }}>
-        <SettingsScreen onBack={() => setShowSettings(false)} />
-      </Animated.View>
-    );
-  }
+  const onMenuPress = useCallback(() => {
+    triggerHaptic('impactLight');
+    navigation.dispatch(DrawerActions.openDrawer());
+  }, [navigation]);
 
   // Calculate masonry grid columns based on screen width
   const numColumns = width >= 1024 ? 3 : width >= 768 ? 2 : 1;
@@ -184,10 +181,10 @@ export const MainScreen: React.FC = React.memo(() => {
           <TouchableOpacity
             onPressIn={onSettingsPressIn}
             onPressOut={onSettingsPressOut}
-            onPress={() => setShowSettings(true)}
+            onPress={onMenuPress}
             style={[styles.settingsBtn, { backgroundColor: c.surface, borderColor: c.border }]}
             activeOpacity={1}
-            accessibilityLabel="Settings"
+            accessibilityLabel="Menu"
           >
             <SettingsIcon color={c.textSecondary} />
           </TouchableOpacity>

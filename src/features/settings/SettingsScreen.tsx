@@ -25,9 +25,7 @@ import { useAppDispatch, useAppSelector } from '../../store/hooks';
 import { setTheme, setThemeType, selectThemeMode, selectThemeType, ThemeType } from '../../store/themeSlice';
 import { useTheme } from '../../theme/useTheme';
 
-interface SettingsScreenProps {
-  onBack: () => void;
-}
+import { useNavigation, DrawerActions } from '@react-navigation/native';
 
 // Custom Vector Chevron component drawn using React Native Views for crisp rendering
 const Chevron: React.FC<{ color: string; animStyle: any }> = React.memo(({ color, animStyle }) => {
@@ -41,8 +39,9 @@ const Chevron: React.FC<{ color: string; animStyle: any }> = React.memo(({ color
 
 Chevron.displayName = 'Chevron';
 
-export const SettingsScreen: React.FC<SettingsScreenProps> = React.memo(({ onBack }) => {
+export const SettingsScreen: React.FC = React.memo(() => {
   const dispatch = useAppDispatch();
+  const navigation = useNavigation();
   const currentMode = useAppSelector(selectThemeMode);
   const currentThemeType = useAppSelector(selectThemeType);
   const { colors: themeColors, isDark, fonts } = useTheme();
@@ -110,8 +109,8 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = React.memo(({ onBac
       <View style={[styles.container, { width: '100%', maxWidth: 800, alignSelf: 'center' }]}>
         {/* Header Bar */}
         <View style={[styles.header, { borderBottomColor: themeColors.border }]}>
-          <TouchableOpacity onPress={onBack} style={styles.backButton} activeOpacity={0.7}>
-            <Text style={[styles.backText, { color: themeColors.primary, fontFamily: fonts.sans }]}>✕ Close</Text>
+          <TouchableOpacity onPress={() => navigation.dispatch(DrawerActions.openDrawer())} style={styles.backButton} activeOpacity={0.7}>
+            <Text style={[styles.backText, { color: themeColors.primary, fontFamily: fonts.sans }]}>☰ Menu</Text>
           </TouchableOpacity>
           <Text style={[styles.headerTitle, { color: themeColors.textPrimary, fontFamily: fonts.display }]}>Aesthetics & Settings</Text>
           <View style={styles.headerSpacer} />
